@@ -590,6 +590,11 @@
   function startLevel(index) {
     levelIndex = index;
     const level = levels[index];
+    const boatMode=level.decor==="boatEscape";
+    document.querySelector('[data-control="jump"]')?.classList.toggle("hidden",boatMode);
+    document.querySelector('[data-control="boat-forward"]')?.classList.toggle("hidden",!boatMode);
+    document.querySelector('[data-control="boat-reverse"]')?.classList.toggle("hidden",!boatMode);
+    for(const control of ["primary","secondary","sit"])document.querySelector(`[data-control="${control}"]`)?.classList.toggle("hidden",boatMode);
     player.w = characters[selectedCharacter].w;
     player.h = characters[selectedCharacter].h;
     level.insects.forEach(insect => insect[2] = false);
@@ -2980,7 +2985,7 @@
       return;
     }
     if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(event.code)) event.preventDefault();
-    if (!keys[event.code] && (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW")) jump();
+    if (!keys[event.code] && (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") && levels[levelIndex]?.decor!=="boatEscape") jump();
     if (!keys[event.code] && event.code === "KeyE") useAbility();
     if (!keys[event.code] && event.code === "KeyR") useSecondaryAbility();
     if (!keys[event.code] && event.code === "KeyX") toggleRaccoonSit();
@@ -2990,7 +2995,7 @@
 
   document.querySelectorAll("[data-control]").forEach(button => {
     const control = button.dataset.control;
-    const key = control === "left" ? "touchLeft" : control === "right" ? "touchRight" : control === "investigate" ? "touchInvestigate" : "touchJump";
+    const key = control === "left" ? "touchLeft" : control === "right" ? "touchRight" : control === "investigate" ? "touchInvestigate" : control === "boat-forward" ? "touchBoatForward" : control === "boat-reverse" ? "touchBoatReverse" : "touchJump";
     const press = event => {
       event.preventDefault();
       if (control === "sit") return toggleRaccoonSit();
