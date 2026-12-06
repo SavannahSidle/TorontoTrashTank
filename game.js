@@ -1534,14 +1534,14 @@
       ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
       ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
       ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
-      // Smooth chestnut side sections end at the shoulders and flick outward.
+      // Loose center-parted hair falls to the shoulders, then flips gently outward.
       ctx.fillStyle="#3b241c";
-      ctx.beginPath();ctx.moveTo(-8,-8);ctx.quadraticCurveTo(-16,-12,-16,0);ctx.lineTo(-15,12);ctx.quadraticCurveTo(-16,17,-21,19);ctx.quadraticCurveTo(-22,13,-18,10);ctx.quadraticCurveTo(-15,8,-15,3);ctx.lineTo(-14,-3);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(8,-8);ctx.quadraticCurveTo(16,-12,16,0);ctx.lineTo(15,12);ctx.quadraticCurveTo(16,17,21,19);ctx.quadraticCurveTo(22,13,18,10);ctx.quadraticCurveTo(15,8,15,3);ctx.lineTo(14,-3);ctx.closePath();ctx.fill();
-      // Smaller face and a clean, rounded crown; no stray top tuft.
+      ctx.beginPath();ctx.moveTo(-9,-8);ctx.bezierCurveTo(-16,-13,-17,-4,-16,4);ctx.lineTo(-16,13);ctx.bezierCurveTo(-16,17,-18,19,-21,20);ctx.bezierCurveTo(-19,21,-16,21,-14,18);ctx.bezierCurveTo(-12,16,-12,13,-11,10);ctx.lineTo(-10,-2);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(9,-8);ctx.bezierCurveTo(16,-13,17,-4,16,4);ctx.lineTo(16,13);ctx.bezierCurveTo(16,17,18,19,21,20);ctx.bezierCurveTo(19,21,16,21,14,18);ctx.bezierCurveTo(12,16,12,13,11,10);ctx.lineTo(10,-2);ctx.closePath();ctx.fill();
+      // Smaller face and a smooth crown split cleanly down the middle.
       ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,10.5,12,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-2,-17);ctx.quadraticCurveTo(11,-18,10,-3);ctx.quadraticCurveTo(5,-8,1,-7);ctx.quadraticCurveTo(-5,-7,-10,-3);ctx.fill();
-      ctx.strokeStyle="#684328";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(2,-15);ctx.quadraticCurveTo(1,-12,2,-9);ctx.stroke();
+      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-3,-17);ctx.quadraticCurveTo(-1,-17,0,-15);ctx.quadraticCurveTo(1,-17,3,-17);ctx.quadraticCurveTo(14,-16,10,-3);ctx.quadraticCurveTo(5,-8,1,-8);ctx.quadraticCurveTo(-5,-7,-10,-3);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="#684328";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(0,-9);ctx.stroke();
       ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-4.5,0,1.5,0,Math.PI*2);ctx.arc(4.5,0,1.5,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.fillText("JANE",0,-25);
       ctx.restore();
