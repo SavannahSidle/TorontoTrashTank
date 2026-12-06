@@ -1521,15 +1521,30 @@
       const dusk=ctx.createLinearGradient(0,55,0,500);dusk.addColorStop(0,"#343254");dusk.addColorStop(1,"#da8e83");ctx.fillStyle=dusk;ctx.fillRect(0,55,W,445);
       ctx.fillStyle="#303449";for(let x=0;x<760;x+=75){const h=90+(x%140);ctx.fillRect(x,500-h,62,h);ctx.fillStyle="#ffc77a";for(let y=500-h+15;y<480;y+=22)for(let wx=x+9;wx<x+55;wx+=17)ctx.fillRect(wx,y,6,8);ctx.fillStyle="#2f414b";}
       ctx.fillStyle="#285366";ctx.fillRect(0,470,W,30);ctx.strokeStyle="#8f7254";ctx.lineWidth=8;for(let x=20;x<W;x+=90){ctx.beginPath();ctx.moveTo(x,430);ctx.lineTo(x,500);ctx.stroke();}
-      // Jane now has a visible all-black outfit with arms, hands, legs, and shoes.
-      ctx.save();ctx.translate(846,402);ctx.fillStyle="#09090b";roundedRect(-13,8,26,42,6);ctx.fill();
-      ctx.beginPath();ctx.moveTo(-11,46);ctx.lineTo(-2,46);ctx.lineTo(-3,64);ctx.lineTo(-11,64);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(2,46);ctx.lineTo(11,46);ctx.lineTo(11,64);ctx.lineTo(3,64);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#050506";roundedRect(-14,62,12,6,2);ctx.fill();roundedRect(2,62,13,6,2);ctx.fill();
-      ctx.strokeStyle="#09090b";ctx.lineWidth=6;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(-10,13);ctx.lineTo(-15,24);ctx.lineTo(-13,46);ctx.stroke();ctx.beginPath();ctx.moveTo(10,13);ctx.lineTo(15,24);ctx.lineTo(13,46);ctx.stroke();
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-13,48,2.8,0,Math.PI*2);ctx.arc(13,48,2.8,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-13,-7);ctx.quadraticCurveTo(-18,8,-15,31);ctx.lineTo(-10,31);ctx.lineTo(-9,5);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(13,-7);ctx.quadraticCurveTo(18,8,15,31);ctx.lineTo(10,31);ctx.lineTo(9,5);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,12,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-12,-2);ctx.quadraticCurveTo(-14,-16,0,-16);ctx.quadraticCurveTo(14,-16,12,-2);ctx.quadraticCurveTo(6,-8,0,-8);ctx.quadraticCurveTo(-6,-8,-12,-2);ctx.fill();
-      ctx.strokeStyle="#694435";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(2,-11,0,-8);ctx.stroke();ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-5,0,1.7,0,Math.PI*2);ctx.arc(5,0,1.7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.fillText("JANE",0,-24);ctx.restore();
+      // Jane: longer, more balanced proportions and a soft 90s shoulder flip.
+      ctx.save();ctx.translate(846,392);
+      // Relaxed black outfit, with a small weight shift and longer legs.
+      ctx.fillStyle="#09090b";
+      ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(-8,41);ctx.lineTo(-1,42);ctx.lineTo(-4,71);ctx.lineTo(-12,71);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(2,42);ctx.lineTo(9,41);ctx.lineTo(14,68);ctx.quadraticCurveTo(11,73,5,71);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#050506";roundedRect(-15,69,14,7,3);ctx.fill();roundedRect(5,68,15,7,3);ctx.fill();
+      // One hand rests at her hip; the other hangs loosely instead of both arms being rigid.
+      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
+      // Smooth chestnut side sections end at the shoulders and flick outward.
+      ctx.fillStyle="#3b241c";
+      ctx.beginPath();ctx.moveTo(-8,-8);ctx.quadraticCurveTo(-16,-12,-16,0);ctx.lineTo(-15,12);ctx.quadraticCurveTo(-16,17,-21,19);ctx.quadraticCurveTo(-22,13,-18,10);ctx.quadraticCurveTo(-15,8,-15,3);ctx.lineTo(-14,-3);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(8,-8);ctx.quadraticCurveTo(16,-12,16,0);ctx.lineTo(15,12);ctx.quadraticCurveTo(16,17,21,19);ctx.quadraticCurveTo(22,13,18,10);ctx.quadraticCurveTo(15,8,15,3);ctx.lineTo(14,-3);ctx.closePath();ctx.fill();
+      // Smaller face and a clean, rounded crown; no stray top tuft.
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,10.5,12,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-2,-17);ctx.quadraticCurveTo(11,-18,10,-3);ctx.quadraticCurveTo(5,-8,1,-7);ctx.quadraticCurveTo(-5,-7,-10,-3);ctx.fill();
+      ctx.strokeStyle="#684328";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(2,-15);ctx.quadraticCurveTo(1,-12,2,-9);ctx.stroke();
+      ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-4.5,0,1.5,0,Math.PI*2);ctx.arc(4.5,0,1.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.fillText("JANE",0,-25);
+      ctx.restore();
     } else if(level.decor==="boatEscape"){
       const sea=ctx.createLinearGradient(0,55,0,500);sea.addColorStop(0,"#7fc0d7");sea.addColorStop(.55,"#3e819d");sea.addColorStop(1,"#16485f");ctx.fillStyle=sea;ctx.fillRect(0,55,W,445);
       const t=performance.now(),scroll=boatDistance*2.8;
