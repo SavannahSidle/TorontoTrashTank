@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-game="toronto-trash-tank">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#10131f" />
+    <meta name="description" content="Six levels of Toronto chaos starring the Toronto Trash Tank raccoon." />
+    <title>Toronto Trash Tank</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131f'/%3E%3Cpath d='M14 40c7-8 11-22 23-22 8 0 14 6 14 13 0 6-4 10-11 10H25c-5 0-8 3-11 7' fill='%2373777a'/%3E%3Ccircle cx='41' cy='27' r='2' fill='%23f5f3ed'/%3E%3Cpath d='M16 28l-5-8 11 3m16-6-2-8 9 7' fill='%23f5f3ed'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css?v=20261006-toronto-layout2" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand-lockup" href="./" aria-label="Toronto Trash Tank home">
+          <span class="brand-mark" aria-hidden="true"><span>TT</span></span>
+          <span class="brand-copy">
+            <span class="eyebrow">AFTER-HOURS ANIMAL CONTROL</span>
+            <h1>TORONTO <em>TRASH TANK</em></h1>
+          </span>
+        </a>
+        <div class="top-actions">
+          <span class="live-status"><i aria-hidden="true"></i> CITY FEED LIVE</span>
+          <button id="soundButton" class="sound-button" type="button" aria-pressed="true" aria-label="Turn sound off">SOUND: ON</button>
+        </div>
+      </header>
+
+      <div class="dispatch-strip">
+        <div><span class="dispatch-label">MUNICIPAL INCIDENT</span><strong>RACCOON AT LARGE</strong></div>
+        <span class="dispatch-side">SIX LEVELS · ZERO PERMITS · ONE TRASH PANDA</span>
+      </div>
+
+      <section class="arcade-layout" aria-label="Toronto Trash Tank arcade game">
+        <aside class="mission-rail">
+          <section class="brief-card">
+            <div class="brief-top"><span>FIELD BRIEF</span><span class="brief-number">01—06</span></div>
+            <div class="raccoon-stamp" aria-hidden="true">TT</div>
+            <h2>The city left the lid open.</h2>
+            <p>One clever raccoon. Six increasingly questionable escape plans.</p>
+            <div class="brief-rule"></div>
+            <span class="objective-label">YOUR OBJECTIVE</span>
+            <p class="objective-copy">Grab every trash treasure, dodge the authorities, and reach the exit.</p>
+          </section>
+
+          <section class="ability-card" aria-label="Raccoon abilities">
+            <span class="rail-label">FIELD KIT</span>
+            <div class="ability-row">
+              <span class="ability-symbol bite-symbol" aria-hidden="true">B</span>
+              <span><strong>BITE</strong><small>Clear a path</small></span>
+              <kbd>E</kbd>
+            </div>
+            <div class="ability-row">
+              <span class="ability-symbol shield-symbol" aria-hidden="true">↗</span>
+              <span><strong>TRASH SHIELD</strong><small>Lid up, trouble down</small></span>
+              <kbd>R</kbd>
+            </div>
+
+          </section>
+
+          <div class="city-tag"><span class="city-dot"></span> TORONTO, ONTARIO <span>43° 39′ N</span></div>
+        </aside>
+
+        <div class="play-column">
+          <div class="screen-heading">
+            <div><span class="screen-eyebrow">SURVEILLANCE CAM 01</span><strong>THE GETAWAY FEED</strong></div>
+            <span class="screen-location"><i></i> LIVE</span>
+          </div>
+
+          <section class="stage-wrap" aria-label="Toronto Trash Tank game">
+            <canvas id="game" width="960" height="540" tabindex="0" aria-label="Toronto Trash Tank. Move with arrow keys or WASD, S to move down, X to sit, Space to jump, E to bite, and R for a trash shield."></canvas>
+
+            <div id="overlay" class="overlay">
+              <div class="panel">
+                <p id="panelKicker" class="panel-kicker">TORONTO TRASH TANK</p>
+                <h2 id="panelTitle">The dumpster lid is open.</h2>
+                <p id="panelText">The city never saw a getaway coming.</p>
+                <div id="characterSelect" class="character-select hidden" aria-label="Choose your escape artist">
+                  <button type="button" class="character-card" data-character="raccoon">
+                    <span class="character-icon raccoon-icon" aria-hidden="true">🦝</span>
+                    <strong>TORONTO TRASH TANK</strong>
+                    <small>Bites trouble and weaponizes municipal waste.</small>
+                  </button>
+                </div>
+                <div id="levelSelect" class="character-select level-select hidden" aria-label="Choose a level">
+                  <button type="button" class="character-card" data-level="0"><strong>LEVEL 1</strong><small>Dumpster Den</small></button>
+                  <button type="button" class="character-card" data-level="1"><strong>LEVEL 2</strong><small>CN Tower</small></button>
+                  <button type="button" class="character-card" data-level="2"><strong>LEVEL 3</strong><small>Restaurant Heist</small></button>
+                  <button type="button" class="character-card" data-level="3"><strong>LEVEL 4</strong><small>Parachute Escape</small></button>
+                  <button type="button" class="character-card" data-level="4"><strong>LEVEL 5</strong><small>Cheese Getaway</small></button>
+                  <button type="button" class="character-card" data-level="5"><strong>LEVEL 6</strong><small>Boat Escape</small></button>
+                </div>
+                <div class="start-actions">
+                  <button id="primaryButton" class="primary-button" type="button">START LEVEL</button>
+                  <button id="secondaryButton" class="secondary-button hidden" type="button">LEVEL SELECT</button>
+                </div>
+                <div id="crestedSkinSelect" class="crest-skin-select hidden" role="group" aria-label="Character options"></div>
+              </div>
+            </div>
+
+            <div id="hud" class="hud hidden" aria-live="polite">
+              <span id="levelLabel">LEVEL 1</span>
+              <span id="bugLabel">TRASH TREASURES 0/0</span>
+              <span id="abilityLabel">BITE READY</span>
+              <span id="lifeLabel">♥ ♥ ♥</span>
+            </div>
+          </section>
+
+          <div class="controls-row">
+            <div class="keyboard-help" aria-label="Keyboard controls">
+              <div class="control-tile move-tile"><span class="control-caption">MOVE</span><div class="key-cluster"><kbd>W</kbd><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><small>S = DOWN · OR ARROW KEYS</small></div>
+              <div class="control-tile"><span class="control-caption">JUMP</span><kbd class="wide-key">SPACE</kbd></div>
+              <div class="control-tile"><span class="control-caption">BITE</span><kbd class="wide-key">E</kbd></div>
+              <div class="control-tile"><span class="control-caption">TRASH SHIELD</span><kbd class="wide-key">R</kbd></div>
+              <div class="control-tile"><span class="control-caption">SIT</span><kbd class="wide-key">X</kbd></div>
+            </div>
+            <div class="touch-controls" aria-label="Touch controls">
+              <div class="touch-dpad">
+                <button type="button" data-control="left" aria-label="Move left">◀</button>
+                <button type="button" data-control="right" aria-label="Move right">▶</button>
+              </div>
+              <div class="touch-actions">
+                <button type="button" data-control="jump" aria-label="Jump">JUMP</button>
+                <button id="abilityButton" type="button" data-control="primary" class="ability-control" aria-label="Use bite">BITE</button>
+                <button id="tongueButton" type="button" data-control="secondary" class="tongue-control" aria-label="Use trash shield">SHIELD</button>
+                <button type="button" id="sitButton" data-control="sit" aria-pressed="false" aria-label="Sit">SIT</button>
+                <button type="button" data-control="investigate" class="hidden" aria-label="Investigate">SNIFF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="game-footer"><span>TORONTO TRASH TANK</span><span>UNOFFICIAL CITY BUSINESS SINCE RIGHT NOW</span></footer>
+    </main>
+    <script src="game.js?v=20261009-jane-long-straight"></script>
+  </body>
+</html>
