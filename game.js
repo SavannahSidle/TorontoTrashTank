@@ -2917,27 +2917,47 @@
     ctx.fillStyle="#e8e1d2";roundedRect(-38,-14,78,27,5);ctx.fill();ctx.fillStyle="#26343a";ctx.fillRect(-24,-9,20,13);ctx.fillRect(7,-9,20,13);
     // Deck platform sits at Jane's feet so her full silhouette stays visible.
     ctx.fillStyle="#b9864d";ctx.fillRect(-66,7,132,5);ctx.fillStyle="#e0b775";ctx.fillRect(-66,7,132,2);
-    // Jane: shoulder-length dark brown hair, brown eyes, all-black clothes, visible from head to shoes.
-    ctx.save();ctx.translate(-22,-53);
-    // Black jacket and trousers.
-    ctx.fillStyle="#09090b";roundedRect(-11,9,22,25,5);ctx.fill();
-    ctx.beginPath();ctx.moveTo(-9,29);ctx.lineTo(-1,29);ctx.lineTo(-2,60);ctx.lineTo(-10,60);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(1,29);ctx.lineTo(9,29);ctx.lineTo(10,60);ctx.lineTo(2,60);ctx.closePath();ctx.fill();
-    // Sleeved arms, bent slightly toward the boat rail, with visible hands.
-    ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#09090b";ctx.lineWidth=7;
-    ctx.beginPath();ctx.moveTo(-9,13);ctx.lineTo(-14,21);ctx.lineTo(-12,28);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(9,13);ctx.lineTo(14,21);ctx.lineTo(12,28);ctx.stroke();
-    ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-12,30,2.7,0,Math.PI*2);ctx.arc(12,30,2.7,0,Math.PI*2);ctx.fill();
-    // Black shoes rest on the deck.
-    ctx.fillStyle="#050506";roundedRect(-12,57,12,6,2);ctx.fill();roundedRect(1,57,12,6,2);ctx.fill();
-    // A plain center-parted crown with long, straight brown sides, matching Level 5's silhouette.
-    ctx.fillStyle="#3b241c";
-    ctx.beginPath();ctx.moveTo(-10,-5);ctx.quadraticCurveTo(-17,-12,-17,1);ctx.lineTo(-17,36);ctx.quadraticCurveTo(-17,43,-12,43);ctx.lineTo(-8,37);ctx.lineTo(-8,4);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(10,-5);ctx.quadraticCurveTo(17,-12,17,1);ctx.lineTo(17,36);ctx.quadraticCurveTo(17,43,12,43);ctx.lineTo(8,37);ctx.lineTo(8,4);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,12,13,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-12,-2);ctx.quadraticCurveTo(-14,-16,0,-16);ctx.quadraticCurveTo(14,-16,12,-2);ctx.quadraticCurveTo(6,-8,0,-8);ctx.quadraticCurveTo(-6,-8,-12,-2);ctx.fill();
-    ctx.strokeStyle="#694435";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(0,-11,0,-8);ctx.stroke();
-    ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-5,0,1.7,0,Math.PI*2);ctx.arc(5,0,1.7,0,Math.PI*2);ctx.fill();ctx.restore();
+    // Jane is the same sprite from Great Cheese Getaway.
+    ctx.save();ctx.translate(-22,-71);
+      // Relaxed black outfit, with a small weight shift and longer legs.
+      ctx.fillStyle="#09090b";
+      ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(-8,41);ctx.lineTo(-1,42);ctx.lineTo(-4,71);ctx.lineTo(-12,71);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(2,42);ctx.lineTo(9,41);ctx.lineTo(14,68);ctx.quadraticCurveTo(11,73,5,71);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#050506";roundedRect(-15,69,14,7,3);ctx.fill();roundedRect(5,68,15,7,3);ctx.fill();
+      // One hand rests at her hip; the other hangs loosely instead of both arms being rigid.
+      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
+      // One thin, loose shape lies flat at the shoulders and flips outward at its ends.
+      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(0,-17);
+      ctx.bezierCurveTo(8,-18,13,-11,13,-2);ctx.lineTo(13,11);
+      ctx.bezierCurveTo(13,14,16,15,18,13);ctx.bezierCurveTo(18,17,15,19,11,17);
+      ctx.bezierCurveTo(8,19,4,19,0,17);ctx.bezierCurveTo(-4,19,-8,19,-11,17);
+      ctx.bezierCurveTo(-15,19,-18,17,-18,13);ctx.bezierCurveTo(-16,15,-13,14,-13,11);
+      ctx.lineTo(-13,-2);ctx.bezierCurveTo(-13,-11,-8,-18,0,-17);ctx.closePath();ctx.fill();
+      // The shirt front sits above the loose hair ends at the shoulders.
+      ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);
+      ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
+      // Sleeves and hands sit in front of the shirt so they remain visible.
+      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
+      // Skin-tone neck overlays the back hair and meets the jacket below the face.
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,15);
+      ctx.quadraticCurveTo(0,18,4,15);ctx.lineTo(4,8);ctx.closePath();ctx.fill();
+      // Face sits in front of the hair; the crown stays smooth with a clear center part.
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,10.5,12,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-2,-17);
+      ctx.quadraticCurveTo(-1,-17,0,-15);ctx.quadraticCurveTo(1,-17,2,-17);
+      ctx.quadraticCurveTo(14,-16,10,-3);ctx.quadraticCurveTo(5,-8,0,-8);
+      ctx.quadraticCurveTo(-5,-8,-10,-3);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="#684328";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(0,-9);ctx.stroke();
+      ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-4.5,0,1.5,0,Math.PI*2);ctx.arc(4.5,0,1.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.fillText("JANE",0,-25);
+    ctx.restore();
     // Tiny Trash Tank and the evidence pile remain aboard.
     ctx.save();ctx.translate(26,-20+Math.sin(now*.018)*2);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,8,18,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#25282a";ctx.beginPath();ctx.ellipse(12,2,11,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d4d0c5";ctx.beginPath();ctx.arc(10,0,2.5,0,Math.PI*2);ctx.arc(16,0,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.fillStyle="#efce55";for(const [x,y,r] of [[48,-1,12],[64,5,10],[55,13,13],[73,15,9]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9c7623";ctx.beginPath();ctx.arc(x+3,y-2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#efce55";}
