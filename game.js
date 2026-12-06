@@ -1544,6 +1544,11 @@
       // The shirt front sits above the loose hair ends at the shoulders.
       ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);
       ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
+      // Sleeves and hands sit in front of the shirt so they remain visible.
+      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
       // Skin-tone neck overlays the back hair and meets the jacket below the face.
       ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,15);
       ctx.quadraticCurveTo(0,18,4,15);ctx.lineTo(4,8);ctx.closePath();ctx.fill();
