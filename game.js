@@ -1541,6 +1541,9 @@
       ctx.bezierCurveTo(8,19,4,19,0,17);ctx.bezierCurveTo(-4,19,-8,19,-11,17);
       ctx.bezierCurveTo(-15,19,-18,17,-18,13);ctx.bezierCurveTo(-16,15,-13,14,-13,11);
       ctx.lineTo(-13,-2);ctx.bezierCurveTo(-13,-11,-8,-18,0,-17);ctx.closePath();ctx.fill();
+      // The shirt front sits above the loose hair ends at the shoulders.
+      ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);
+      ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
       // Skin-tone neck overlays the back hair and meets the jacket below the face.
       ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,15);
       ctx.quadraticCurveTo(0,18,4,15);ctx.lineTo(4,8);ctx.closePath();ctx.fill();
