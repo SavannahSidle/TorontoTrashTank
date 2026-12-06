@@ -1534,13 +1534,16 @@
       ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
       ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
       ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
-      // One continuous, loose shape lies flat at the shoulders and flips outward at its ends.
+      // One thin, loose shape lies flat at the shoulders and flips outward at its ends.
       ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(0,-17);
-      ctx.bezierCurveTo(10,-18,16,-11,16,-2);ctx.lineTo(16,11);
-      ctx.bezierCurveTo(16,14,19,15,22,13);ctx.bezierCurveTo(22,18,18,21,13,18);
-      ctx.bezierCurveTo(9,20,4,20,0,18);ctx.bezierCurveTo(-4,20,-9,20,-13,18);
-      ctx.bezierCurveTo(-18,21,-22,18,-22,13);ctx.bezierCurveTo(-19,15,-16,14,-16,11);
-      ctx.lineTo(-16,-2);ctx.bezierCurveTo(-16,-11,-10,-18,0,-17);ctx.closePath();ctx.fill();
+      ctx.bezierCurveTo(8,-18,13,-11,13,-2);ctx.lineTo(13,11);
+      ctx.bezierCurveTo(13,14,16,15,18,13);ctx.bezierCurveTo(18,17,15,19,11,17);
+      ctx.bezierCurveTo(8,19,4,19,0,17);ctx.bezierCurveTo(-4,19,-8,19,-11,17);
+      ctx.bezierCurveTo(-15,19,-18,17,-18,13);ctx.bezierCurveTo(-16,15,-13,14,-13,11);
+      ctx.lineTo(-13,-2);ctx.bezierCurveTo(-13,-11,-8,-18,0,-17);ctx.closePath();ctx.fill();
+      // Skin-tone neck overlays the back hair and meets the jacket below the face.
+      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,15);
+      ctx.quadraticCurveTo(0,18,4,15);ctx.lineTo(4,8);ctx.closePath();ctx.fill();
       // Face sits in front of the hair; the crown stays smooth with a clear center part.
       ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,10.5,12,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-2,-17);
