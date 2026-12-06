@@ -77,6 +77,7 @@
   let boatTilt = 0;
   let boatStability = 100;
   let boatDistance = 0;
+  let boatSpeed = 0;
   let hissActiveUntil = 0;
   let hissCooldownUntil = 0;
   let playDeadUntil = 0;
@@ -307,7 +308,7 @@
     },
     {
       label:"LEVEL 6 · MARITIME FELONY",title:"Boat Escape",
-      intro:"Jane has a boat. The raccoon has the cheese. Toronto has waves and several unanswered questions. Steer, stay upright, and flee.",
+      intro:"Jane has a boat. The raccoon has the cheese. Hold W / ↑ to motor forward, S / ↓ to reverse, and ← / → to steer. Keep the boat upright and make your escape.",
       completeTitle:"International waters were not required.",completeText:"Jane and the Trash Tank escape with every cheese wheel intact. Toronto begins the paperwork.",
       palette:["#233c59","#75aebb","#28556a","#64e6d7"],start:[170,340],exit:[9999,0,1,1],
       platforms:[],vines:[],insects:[],hazards:[],decor:"boatEscape",habitat:"raccoon"
@@ -632,6 +633,7 @@
     boatTilt = 0;
     boatStability = 100;
     boatDistance = 0;
+    boatSpeed = 0;
     hissActiveUntil = 0;
     hissCooldownUntil = 0;
     playDeadUntil = 0;
@@ -721,7 +723,8 @@
     } else if (selectedCharacter === "chameleon") {
       abilityLabel.textContent = `TONGUE · ${performance.now() >= camouflageCooldownUntil ? "CAMOUFLAGE READY" : "CAMOUFLAGE RECHARGING"}`;
     } else if (selectedCharacter === "raccoon"&&levels[levelIndex].decor==="boatEscape") {
-      abilityLabel.textContent=`BOAT STABILITY ${Math.ceil(boatStability)}% · ESCAPE ${Math.floor(boatDistance/3)}%`;
+      const boatDirection=boatSpeed>1?"FORWARD":boatSpeed< -1?"REVERSE":"COASTING";
+      abilityLabel.textContent=`BOAT ${boatDirection} · STABILITY ${Math.ceil(boatStability)}% · ESCAPE ${Math.floor(boatDistance/9)}%`;
     } else if (selectedCharacter === "raccoon") {
       const parachuteState=levels[levelIndex].decor==="parachute"?` · ${performance.now()>=parachuteBoostCooldownUntil?"AIR BRAKE READY":"AIR BRAKE RECHARGING"}`:"";
       const comboState=performance.now()<raccoonComboUntil&&raccoonCombo>1?` · TRASH COMBO ×${raccoonCombo}`:"";
@@ -1088,8 +1091,8 @@
     const character = characters[selectedCharacter];
     const left = keys.ArrowLeft || keys.KeyA || keys.touchLeft;
     const right = keys.ArrowRight || keys.KeyD || keys.touchRight;
-    const up = keys.ArrowUp || keys.KeyW || keys.Space || keys.touchJump;
-    const down = keys.ArrowDown || keys.KeyS;
+    const up = keys.ArrowUp || keys.KeyW || keys.Space || keys.touchJump || keys.touchBoatForward;
+    const down = keys.ArrowDown || keys.KeyS || keys.touchBoatReverse;
     if(selectedCharacter==="raccoon"&&raccoonSitting&&(left||right||up||down))setRaccoonSitting(false);
     if(["foxLab","foxAlt"].includes(selectedCharacter)&&level.decor==="foxMovementLab"){
       updateFoxLab(dt,now,left,right,up,keys.KeyI||keys.touchInvestigate);
@@ -1097,15 +1100,18 @@
     }
     if(level.decor==="boatEscape"){
       const wave=Math.sin(now*.0034)+Math.sin(now*.0067+1.8)*.55;
-      const waveStrength=1+boatDistance/360,targetY=342+wave*34*waveStrength;
+      const waveStrength=1+boatDistance/900,targetY=342+wave*34*waveStrength;
       if(left)player.vx-=620*dt;if(right)player.vx+=620*dt;if(up)player.vy-=300*dt;if(down)player.vy+=300*dt;
       player.vx*=Math.pow(.11,dt);player.vy+=(targetY-player.y)*3.1*dt;player.vy*=Math.pow(.2,dt);
       player.x=Math.max(95,Math.min(760,player.x+player.vx*dt));player.y=Math.max(245,Math.min(420,player.y+player.vy*dt));
       const targetTilt=Math.max(-.65,Math.min(.65,player.vy*.0045+wave*.2*waveStrength));boatTilt+=(targetTilt-boatTilt)*Math.min(1,dt*5.5);
       boatStability=Math.min(100,boatStability+8*dt-Math.max(0,Math.abs(boatTilt)-.38)*48*dt);
-      boatDistance+=dt*(up?19:14);
-      if(boatStability<=0){tone(72,.3,"sawtooth");resetPlayer(false);return;}
-      if(boatDistance>=300){boatDistance=300;completeLevel();return;}
+      if(up&&!down)boatSpeed=Math.min(30,boatSpeed+38*dt);
+      else if(down&&!up)boatSpeed=Math.max(-20,boatSpeed-32*dt);
+      else boatSpeed*=Math.pow(.58,dt);
+      boatDistance=Math.max(0,Math.min(900,boatDistance+boatSpeed*dt));
+      if(boatStability<=0){tone(72,.3,"sawtooth");resetPlayer(false);boatSpeed=0;return;}
+      if(boatDistance>=900){boatDistance=900;completeLevel();return;}
       updateHud();return;
     }
     if(batStartHanging){player.x=batHangX;player.y=batHangY;player.vx=0;player.vy=0;player.ceilingClimbing=true;return;}
@@ -2897,6 +2903,9 @@
   }
 
   function drawBoatEscape(now){
+    ctx.fillStyle="rgba(13,25,38,.78)";roundedRect(250,66,460,30,10);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="center";
+    ctx.fillText("W / ↑ FORWARD     S / ↓ REVERSE     ← / → STEER",480,86);
     ctx.save();ctx.translate(player.x+80,player.y+55);ctx.rotate(boatTilt);
     // Arcade boat hull.
     ctx.fillStyle="#8a3f2d";ctx.beginPath();ctx.moveTo(-82,10);ctx.lineTo(88,10);ctx.lineTo(58,48);ctx.lineTo(-58,48);ctx.closePath();ctx.fill();ctx.strokeStyle="#f0dfbd";ctx.lineWidth=4;ctx.stroke();
