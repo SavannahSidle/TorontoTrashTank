@@ -333,7 +333,7 @@
     }
   ];
 
-  const FOX_LAB_LEVEL=6;
+  const FOX_LAB_LEVEL=8;
   while(levels.length<FOX_LAB_LEVEL)levels.push(null);
   levels[FOX_LAB_LEVEL]={
     label:"EXPERIMENTAL ZONE",title:"Fox Movement Lab",intro:"Move with A/D or the arrow keys. Jump with Space or Up.",
