@@ -78,6 +78,9 @@
   let boatStability = 100;
   let boatDistance = 0;
   let boatSpeed = 0;
+  let boatPickupStartedAt = 0;
+  let dragonFlightDistance = 0;
+  let worldWalkDistance = 0;
   let hissActiveUntil = 0;
   let hissCooldownUntil = 0;
   let playDeadUntil = 0;
@@ -131,7 +134,7 @@
     1: new Set(["chameleon","crested","newt","frog","boa"]),
     2: new Set(["raccoon","opossum","bat","goat","highland","devilfox"])
   };
-  const storyLevelCount=()=>backstageMode?levels.length:selectedCharacter==="raccoon"?6:singleLevelCharacters.has(selectedCharacter)?1:standardStoryLevels.length+1;
+  const storyLevelCount=()=>backstageMode?levels.length:selectedCharacter==="raccoon"?9:singleLevelCharacters.has(selectedCharacter)?1:standardStoryLevels.length+1;
   let foxLabStridePhase=0;
   const foxLabTailAngles=[0,0,0,0,0],foxLabTailVelocities=[0,0,0,0,0];
   let foxLabLandingImpact=0;
@@ -312,6 +315,20 @@
       completeTitle:"International waters were not required.",completeText:"Jane and the Trash Tank escape with every cheese wheel intact. Toronto begins the paperwork.",
       palette:["#233c59","#75aebb","#28556a","#64e6d7"],start:[170,340],exit:[9999,0,1,1],
       platforms:[],vines:[],insects:[],hazards:[],decor:"boatEscape",habitat:"raccoon"
+    },
+    {
+      label:"LEVEL 7 · SKY PICKUP",title:"The Dragon Rescue",
+      intro:"The Kraken is behind you. A red dragon dives out of the clouds and scoops up Jane and the Trash Tank. Hold W / ↑ to climb, S / ↓ to dive, and steer through the strange lights ahead.",
+      completeTitle:"The shoreline falls away.",completeText:"Jane and the raccoon are safely aboard. The dragon climbs past the clouds and keeps going—much, much farther than Toronto.",
+      palette:["#263a58","#e29a83","#36566b","#f6d886"],start:[220,250],exit:[9999,0,1,1],
+      platforms:[],vines:[],insects:[],hazards:[],decor:"dragonFlight",habitat:"raccoon"
+    },
+    {
+      label:"LEVEL 8 · NEW WORLD",title:"A World That Moves",
+      intro:"The dragon lands in an unfamiliar world. Jane walks ahead while the scenery changes around her. Keep walking; someone will catch up.",
+      completeTitle:"Two sets of footprints.",completeText:"Jane has crossed the first stretch of the new world. S has found her, and the two of them keep walking.",
+      palette:["#18283a","#73588d","#47614f","#d9f188"],start:[240,400],exit:[9999,0,1,1],
+      platforms:[],vines:[],insects:[],hazards:[],decor:"newWorldWalk",habitat:"raccoon"
     }
   ];
 
@@ -591,10 +608,20 @@
     levelIndex = index;
     const level = levels[index];
     const boatMode=level.decor==="boatEscape";
-    document.querySelector('[data-control="jump"]')?.classList.toggle("hidden",boatMode);
-    document.querySelector('[data-control="boat-forward"]')?.classList.toggle("hidden",!boatMode);
-    document.querySelector('[data-control="boat-reverse"]')?.classList.toggle("hidden",!boatMode);
-    for(const control of ["primary","secondary","sit"])document.querySelector(`[data-control="${control}"]`)?.classList.toggle("hidden",boatMode);
+    const travelMode=boatMode||level.decor==="dragonFlight"||level.decor==="newWorldWalk";
+    const keyboardHelp=document.querySelector(".keyboard-help");
+    if(keyboardHelp&&level.decor==="dragonFlight")keyboardHelp.innerHTML="<strong>CLIMB / DIVE</strong> W / S OR ↑ / ↓ &nbsp; <strong>STEER</strong> ← / → &nbsp; FLIGHT ADVANCES AUTOMATICALLY";
+    else if(keyboardHelp&&level.decor==="newWorldWalk")keyboardHelp.innerHTML="<strong>WALK</strong> A / D OR ← / → &nbsp; KEEP GOING TO SEE THE WORLD CHANGE";
+    else if(keyboardHelp&&boatMode)keyboardHelp.innerHTML="<strong>BOAT</strong> W / ↑ FORWARD &nbsp; S / ↓ REVERSE &nbsp; ← / → STEER";
+
+    document.querySelector('[data-control="jump"]')?.classList.toggle("hidden",travelMode&&level.decor!=="dragonFlight");
+    document.querySelector('[data-control="boat-forward"]')?.classList.toggle("hidden",!boatMode&&level.decor!=="dragonFlight");
+    document.querySelector('[data-control="boat-reverse"]')?.classList.toggle("hidden",!boatMode&&level.decor!=="dragonFlight");
+    for(const control of ["primary","secondary","sit"])document.querySelector(`[data-control="${control}"]`)?.classList.toggle("hidden",travelMode);
+    const travelUpButton=document.querySelector('[data-control="boat-forward"]');
+    const travelDownButton=document.querySelector('[data-control="boat-reverse"]');
+    if(travelUpButton){travelUpButton.textContent=level.decor==="dragonFlight"?"CLIMB":"FORWARD";travelUpButton.setAttribute("aria-label",level.decor==="dragonFlight"?"Climb higher":"Motor boat forward");}
+    if(travelDownButton){travelDownButton.textContent=level.decor==="dragonFlight"?"DIVE":"REVERSE";travelDownButton.setAttribute("aria-label",level.decor==="dragonFlight"?"Dive lower":"Reverse boat");}
     player.w = characters[selectedCharacter].w;
     player.h = characters[selectedCharacter].h;
     level.insects.forEach(insect => insect[2] = false);
@@ -639,6 +666,9 @@
     boatStability = 100;
     boatDistance = 0;
     boatSpeed = 0;
+    boatPickupStartedAt = 0;
+    dragonFlightDistance = 0;
+    worldWalkDistance = 0;
     hissActiveUntil = 0;
     hissCooldownUntil = 0;
     playDeadUntil = 0;
@@ -714,6 +744,10 @@
     bugLabel.textContent = `${collectibleLabel} ${collected}/${preyTotal}${miceTotal?` · MICE ${miceCollected}/${miceTotal}`:""}`;
     if (levels[levelIndex]?.underwater && selectedCharacter !== "newt") {
       abilityLabel.textContent = `AIR ${Math.max(0, Math.ceil(air))}% · ${character.ability}`;
+    } else if(levels[levelIndex]?.decor==="dragonFlight") {
+      abilityLabel.textContent=`DRAGON FLIGHT · ${Math.floor(dragonFlightDistance/15)}%`;
+    } else if(levels[levelIndex]?.decor==="newWorldWalk") {
+      abilityLabel.textContent=`WALKING · ${Math.floor(worldWalkDistance/10)} m`;
     } else if (selectedCharacter === "crested") {
       abilityLabel.textContent = `SHORT TONGUE · TAIL ${tailReady ? "READY" : "GONE"}`;
     } else if (selectedCharacter === "newt") {
@@ -1103,7 +1137,28 @@
       updateFoxLab(dt,now,left,right,up,keys.KeyI||keys.touchInvestigate);
       return;
     }
+    if(level.decor==="dragonFlight"){
+      const up=keys.ArrowUp||keys.KeyW||keys.Space||keys.touchBoatForward;
+      const down=keys.ArrowDown||keys.KeyS||keys.touchBoatReverse;
+      if(up)player.y-=250*dt;if(down)player.y+=250*dt;
+      player.y=Math.max(82,Math.min(442,player.y));
+      dragonFlightDistance=Math.min(1500,dragonFlightDistance+105*dt);
+      player.x=220;
+      if(dragonFlightDistance>=1500){completeLevel();return;}
+      updateHud();return;
+    }
+    if(level.decor==="newWorldWalk"){
+      const step=(right?1:0)-(left?1:0);
+      worldWalkDistance=Math.max(0,Math.min(1800,worldWalkDistance+step*165*dt));
+      player.x=260;player.y=400;player.facing=right?1:left?-1:player.facing;
+      if(worldWalkDistance>=1800){completeLevel();return;}
+      updateHud();return;
+    }
     if(level.decor==="boatEscape"){
+      if(boatPickupStartedAt){
+        if(now-boatPickupStartedAt>=2800){showIntro(7);return;}
+        updateHud();return;
+      }
       const wave=Math.sin(now*.0034)+Math.sin(now*.0067+1.8)*.55;
       const waveStrength=1+boatDistance/900,targetY=342+wave*34*waveStrength;
       if(left)player.vx-=620*dt;if(right)player.vx+=620*dt;if(up)player.vy-=300*dt;if(down)player.vy+=300*dt;
@@ -1115,8 +1170,13 @@
       else if(down&&!up)boatSpeed=Math.max(-20,boatSpeed-32*dt);
       else boatSpeed*=Math.pow(.58,dt);
       boatDistance=Math.max(0,Math.min(900,boatDistance+boatSpeed*dt));
+      if(boatDistance>640){
+        const tentacleActive=Math.sin(now*.004+boatDistance*.025)>.42;
+        const tentacleLane=300+Math.sin(now*.0021)*75;
+        if(tentacleActive&&Math.abs(player.y-tentacleLane)<56)boatStability-=28*dt;
+      }
       if(boatStability<=0){tone(72,.3,"sawtooth");resetPlayer(false);boatSpeed=0;return;}
-      if(boatDistance>=900){boatDistance=900;completeLevel();return;}
+      if(boatDistance>=900){boatDistance=900;boatSpeed=0;boatPickupStartedAt=now;updateHud();return;}
       updateHud();return;
     }
     if(batStartHanging){player.x=batHangX;player.y=batHangY;player.vx=0;player.vy=0;player.ceilingClimbing=true;return;}
@@ -1586,7 +1646,8 @@
         ctx.fillStyle="rgba(42,101,119,.8)";ctx.strokeStyle="rgba(202,235,231,.8)";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-17,0);ctx.quadraticCurveTo(-7,-8,8,-5);ctx.quadraticCurveTo(15,-3,18,0);ctx.quadraticCurveTo(9,6,-4,5);ctx.quadraticCurveTo(-13,4,-17,0);ctx.closePath();ctx.fill();ctx.stroke();
         ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-23,-7);ctx.lineTo(-21,0);ctx.lineTo(-23,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-5);ctx.lineTo(1,-11);ctx.lineTo(5,-5);ctx.moveTo(-2,5);ctx.lineTo(2,10);ctx.lineTo(6,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="rgba(224,246,239,.9)";ctx.beginPath();ctx.arc(12,-1.5,1.35,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle="rgba(239,250,234,.94)";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(10,0);ctx.quadraticCurveTo(0,-1,-9,0);ctx.lineTo(-19,0);ctx.stroke();for(let rib=0;rib<4;rib++){const rx=6-rib*4;ctx.beginPath();ctx.moveTo(rx,-1);ctx.quadraticCurveTo(rx-2,-4,rx-5,-4);ctx.moveTo(rx,-1);ctx.quadraticCurveTo(rx-2,3,rx-5,3);ctx.stroke();}ctx.beginPath();ctx.arc(8,0,4.5,-1.15,1.15);ctx.moveTo(2,1);ctx.lineTo(-3,8);ctx.lineTo(-7,3);ctx.stroke();ctx.restore();}
-      ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="900 12px system-ui";ctx.textAlign="left";ctx.fillText("ESCAPE "+Math.floor(boatDistance/3)+"%",28,82);
+      ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="900 12px system-ui";ctx.textAlign="left";drawKraken(t);ctx.fillText("ESCAPE "+Math.floor(boatDistance/3)+"%",28,82);
+       if(boatPickupStartedAt){const p=Math.max(0,Math.min(1,(t-boatPickupStartedAt)/2800));const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;drawRedDragon(dragonX,dragonY,1.15,Math.sin(t*.024),-1);if(p>.62){ctx.strokeStyle="#aa3e2d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(dragonX-12,dragonY+18);ctx.lineTo(dragonX-6,dragonY+55);ctx.moveTo(dragonX+2,dragonY+17);ctx.lineTo(dragonX+12,dragonY+51);ctx.stroke();}}
     } else if (level.decor === "kitchen") {
       ctx.fillStyle="#aebfbb";ctx.fillRect(0,70,W,430);
       ctx.strokeStyle="rgba(70,88,86,.22)";ctx.lineWidth=1;
@@ -2907,6 +2968,59 @@
     ctx.fillStyle="rgba(233,237,228,.66)";ctx.font="700 12px system-ui";ctx.textAlign="left";ctx.fillText("FOX MOVEMENT LAB  ·  A / D OR ← →   SPACE TO JUMP   HOLD I TO INVESTIGATE",22,30);
   }
 
+  function drawJaneWalker(x,y,scale=1,phase=0,isS=false){
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    const step=Math.sin(phase)*5,skin="#c68f6d",hair=isS?"#9b704c":"#3b241c";
+    ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,-66);ctx.quadraticCurveTo(0,-70,11,-66);ctx.lineTo(12,-37);ctx.quadraticCurveTo(6,-32,-1,-33);ctx.lineTo(-10,-34);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#09090b";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,-60);ctx.lineTo(-14,-47+step*.35);ctx.lineTo(-11,-37);ctx.moveTo(8,-60);ctx.lineTo(14,-48-step*.35);ctx.lineTo(12,-37);ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-11,-36,3,0,Math.PI*2);ctx.arc(12,-36,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(-1,-34);ctx.lineTo(-3+step,-8);ctx.lineTo(-12+step,-8);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(2,-34);ctx.lineTo(9,-34);ctx.lineTo(14-step,-8);ctx.lineTo(5-step,-8);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#050506";roundedRect(-15+step,-8,14,6,3);ctx.fill();roundedRect(5-step,-8,15,6,3);ctx.fill();
+    ctx.fillStyle=skin;ctx.fillRect(-4,-77,8,12);ctx.beginPath();ctx.ellipse(0,-88,10.5,12,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=hair;
+    if(isS){ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-13,-106,1,-108);ctx.quadraticCurveTo(14,-107,11,-91);ctx.lineTo(12,-53);ctx.quadraticCurveTo(6,-49,4,-56);ctx.lineTo(4,-87);ctx.quadraticCurveTo(-4,-94,-12,-88);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(5,-104);ctx.quadraticCurveTo(-3,-113,-10,-102);ctx.quadraticCurveTo(-3,-104,3,-97);ctx.closePath();ctx.fill();}
+    else {ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-14,-106,-2,-106);ctx.quadraticCurveTo(13,-108,10,-90);ctx.quadraticCurveTo(4,-95,0,-96);ctx.quadraticCurveTo(-6,-96,-10,-91);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(10,-87);ctx.quadraticCurveTo(13,-73,17,-66);ctx.quadraticCurveTo(10,-65,8,-72);ctx.closePath();ctx.fill();}
+    ctx.fillStyle=isS?"#437cb7":"#684328";ctx.beginPath();ctx.arc(-4.5,-88,1.5,0,Math.PI*2);ctx.arc(4.5,-88,1.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="900 9px system-ui";ctx.textAlign="center";ctx.fillText(isS?"S":"JANE",0,-116);ctx.restore();
+  }
+  function drawRedDragon(x,y,scale=1,flap=0,facing=1){
+    ctx.save();ctx.translate(x,y);ctx.scale(facing*scale,scale);
+    ctx.fillStyle="#8e3025";ctx.beginPath();ctx.moveTo(-66,4);ctx.quadraticCurveTo(-32,-27,10,-15);ctx.quadraticCurveTo(42,-10,58,2);ctx.quadraticCurveTo(34,24,-5,21);ctx.quadraticCurveTo(-42,20,-66,4);ctx.fill();
+    ctx.strokeStyle="#aa3e2d";ctx.lineWidth=9;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-53,5);ctx.quadraticCurveTo(-82,-12,-103,-25);ctx.quadraticCurveTo(-90,-2,-112,10);ctx.stroke();
+    ctx.fillStyle="#bd4930";ctx.beginPath();ctx.moveTo(34,-5);ctx.quadraticCurveTo(46,-36,65,-37);ctx.lineTo(84,-27);ctx.lineTo(96,-19);ctx.lineTo(79,-10);ctx.lineTo(52,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#efb080";ctx.beginPath();ctx.ellipse(91,-19,7,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f2cf69";ctx.beginPath();ctx.arc(71,-29,3.3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#241b19";ctx.beginPath();ctx.arc(72,-29,1.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#773024";ctx.beginPath();ctx.moveTo(47,-30);ctx.lineTo(39,-48);ctx.lineTo(59,-35);ctx.moveTo(67,-36);ctx.lineTo(68,-51);ctx.lineTo(78,-31);ctx.fill();
+    const wing=flap*8;ctx.fillStyle="#d86a3a";ctx.beginPath();ctx.moveTo(-6,-13);ctx.quadraticCurveTo(-23,-45-wing,-48,-42);ctx.quadraticCurveTo(-30,-29,-47,-12);ctx.quadraticCurveTo(-28,-21,-6,-8);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(2,-12);ctx.quadraticCurveTo(8,-50+wing,33,-55);ctx.quadraticCurveTo(29,-32,16,-8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#f0d5a0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,19);ctx.lineTo(-12,31);ctx.lineTo(-3,31);ctx.moveTo(24,17);ctx.lineTo(21,28);ctx.lineTo(30,28);ctx.stroke();ctx.restore();
+  }
+  function drawKraken(now){
+    const rise=Math.max(0,Math.min(1,(boatDistance-610)/170));if(!rise)return;ctx.save();ctx.globalAlpha=rise;
+    const baseX=855,baseY=469+Math.sin(now*.002)*5;ctx.fillStyle="#3d2d53";ctx.beginPath();ctx.ellipse(baseX,baseY+22,70,46,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#b69ac6";ctx.beginPath();ctx.ellipse(baseX-18,baseY-5,6,9,0,0,Math.PI*2);ctx.ellipse(baseX+8,baseY-6,6,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(baseX-18,baseY-5,2.2,0,Math.PI*2);ctx.arc(baseX+8,baseY-6,2.2,0,Math.PI*2);ctx.fill();
+    ctx.lineCap="round";ctx.lineWidth=17;ctx.strokeStyle="#563b6e";for(let i=0;i<5;i++){const start=baseX-42+i*20,peak=260+Math.sin(now*.003+i*1.4)*45;ctx.beginPath();ctx.moveTo(start,500);ctx.bezierCurveTo(start-25,435,baseX-80+i*35,peak+80,baseX-68+i*34,peak);ctx.stroke();}ctx.restore();
+  }
+  function drawDragonFlightScene(now){
+    const shift=dragonFlightDistance;ctx.fillStyle="#080b20";ctx.fillRect(0,0,W,H);
+    for(let i=0;i<140;i++){const x=((i*137-shift*(.45+(i%4)*.12))%1040+1040)%1040-40,y=(i*83)%500,r=i%11===0?2:1;ctx.fillStyle=i%7===0?"#f2cf83":"rgba(220,232,255,.8)";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    const planetX=790-shift*.2;ctx.fillStyle="#a85c87";ctx.beginPath();ctx.arc(planetX,190,92,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9a47d";ctx.beginPath();ctx.arc(planetX-22,166,18,0,Math.PI*2);ctx.arc(planetX+35,215,24,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<6;i++){const x=((390+i*270-shift*.8)%1600+1600)%1600-320,y=100+(i*79)%330;ctx.fillStyle="rgba(179,187,214,.82)";ctx.beginPath();ctx.arc(x,y,18+(i%3)*9,0,Math.PI*2);ctx.arc(x+17,y-7,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#55556e";ctx.beginPath();ctx.arc(x-5,y+8,5,0,Math.PI*2);ctx.arc(x+14,y-4,4,0,Math.PI*2);ctx.fill();}
+    drawRedDragon(270,player.y+12,1.28,Math.sin(now*.016),1);drawJaneWalker(200,player.y+48,.48,now*.012,false);
+    ctx.save();ctx.translate(120,player.y+17);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,12,22,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292a2e";ctx.beginPath();ctx.ellipse(13,5,13,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9e2d6";ctx.beginPath();ctx.arc(10,3,2.5,0,Math.PI*2);ctx.arc(17,3,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.fillStyle="#f5eedc";ctx.font="800 13px system-ui";ctx.textAlign="left";ctx.fillText("SPACE FLIGHT · STEER UP AND DOWN",24,34);ctx.fillText("DISTANCE "+Math.floor(shift/15)+"%",24,56);
+  }
+  function drawNewWorldWalkScene(now){
+    const d=worldWalkDistance,scene=Math.min(2,Math.floor(d/600));const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,["#16233d","#392d58","#14283e"][scene]);sky.addColorStop(1,["#4c5361","#6f5473","#394d3b"][scene]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const colors=["#8066a5","#587c57","#6e7550"];for(let i=-2;i<14;i++){const x=i*92-(d*.55%92),h=70+((i*37%95)+95)%95;ctx.fillStyle=colors[scene];ctx.fillRect(x,440-h,18,h);ctx.beginPath();ctx.ellipse(x+9,440-h,32,13,0,0,Math.PI*2);ctx.fill();}
+    if(scene===0){for(let i=0;i<10;i++){const x=((i*123-d*.82)%1100+1100)%1100-70,y=200+(i*47)%225;ctx.strokeStyle="#cbb1e5";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y+80);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle=i%2?"#8ff0db":"#e7a8ea";ctx.beginPath();ctx.ellipse(x,y,27,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="rgba(170,255,231,.16)";ctx.beginPath();ctx.arc(x,y,34+Math.sin(now*.004+i)*3,0,Math.PI*2);ctx.fill();}}
+    if(scene===1){for(let i=0;i<9;i++){const x=((i*147-d*.72)%1100+1100)%1100-60;ctx.fillStyle="#3c6248";ctx.beginPath();ctx.ellipse(x,410,46,13,-.45,0,Math.PI*2);ctx.ellipse(x+22,390,44,12,.5,0,Math.PI*2);ctx.fill();}}
+    if(scene===2){for(let i=0;i<3;i++){const x=((650+i*310-d*.32)%1400+1400)%1400-180,bob=Math.sin(now*.001+i)*3;ctx.fillStyle="#252b2e";ctx.beginPath();ctx.ellipse(x,330+bob,43,18,0,0,Math.PI*2);ctx.ellipse(x+34,315+bob,17,18,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#252b2e";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x-25,339+bob);ctx.lineTo(x-31,385);ctx.moveTo(x+18,342+bob);ctx.lineTo(x+22,384);ctx.stroke();ctx.fillStyle="#d8c877";ctx.beginPath();ctx.arc(x+41,309+bob,2,0,Math.PI*2);ctx.fill();}}
+    ctx.fillStyle="#443844";ctx.fillRect(0,442,W,98);ctx.fillStyle="#82906e";ctx.fillRect(0,442,W,7);for(let i=0;i<22;i++){const x=((i*63-d)%1000+1000)%1000;ctx.fillStyle=i%2?"#b5a36c":"#6b7e4d";ctx.beginPath();ctx.ellipse(x,448+(i%3)*8,4,2,0,0,Math.PI*2);ctx.fill();}
+    const moving=keys.ArrowRight||keys.KeyD?1:keys.ArrowLeft||keys.KeyA?-1:0;drawJaneWalker(280,443,.78,now*.013*moving,false);if(d>=320)drawJaneWalker(280+Math.min(140,(d-320)*.32),443,.73,now*.013*moving-.8,true);
+    ctx.fillStyle="rgba(9,12,24,.68)";roundedRect(20,22,340,38,10);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="left";ctx.fillText(scene===0?"THE GLOWING GROVE":scene===1?"THE FERN SEA":"THE OLD HUNTING GROUNDS",34,46);
+    if(d>=320){ctx.fillStyle="#f2edf3";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("S catches up and falls into step beside Jane.",480,84);}
+  }
+
   function drawBoatEscape(now){
     ctx.fillStyle="rgba(13,25,38,.78)";roundedRect(250,66,460,30,10);ctx.fill();
     ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="center";
@@ -2972,6 +3086,8 @@
     }
     drawBackdrop(level);
     if(level.decor==="boatEscape"){drawBoatEscape(time);return;}
+    if(level.decor==="dragonFlight"){drawDragonFlightScene(time);return;}
+    if(level.decor==="newWorldWalk"){drawNewWorldWalkScene(time);return;}
     drawPlatforms(level);
     drawExit(level);
     drawInsects(level, time);
