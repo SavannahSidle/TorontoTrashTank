@@ -1647,7 +1647,7 @@
         ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-23,-7);ctx.lineTo(-21,0);ctx.lineTo(-23,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-5);ctx.lineTo(1,-11);ctx.lineTo(5,-5);ctx.moveTo(-2,5);ctx.lineTo(2,10);ctx.lineTo(6,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="rgba(224,246,239,.9)";ctx.beginPath();ctx.arc(12,-1.5,1.35,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle="rgba(239,250,234,.94)";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(10,0);ctx.quadraticCurveTo(0,-1,-9,0);ctx.lineTo(-19,0);ctx.stroke();for(let rib=0;rib<4;rib++){const rx=6-rib*4;ctx.beginPath();ctx.moveTo(rx,-1);ctx.quadraticCurveTo(rx-2,-4,rx-5,-4);ctx.moveTo(rx,-1);ctx.quadraticCurveTo(rx-2,3,rx-5,3);ctx.stroke();}ctx.beginPath();ctx.arc(8,0,4.5,-1.15,1.15);ctx.moveTo(2,1);ctx.lineTo(-3,8);ctx.lineTo(-7,3);ctx.stroke();ctx.restore();}
       ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="900 12px system-ui";ctx.textAlign="left";drawKraken(t);ctx.fillText("ESCAPE "+Math.floor(boatDistance/3)+"%",28,82);
-       if(boatPickupStartedAt){const p=Math.max(0,Math.min(1,(t-boatPickupStartedAt)/2800));const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;drawRedDragon(dragonX,dragonY,1.15,Math.sin(t*.024),-1);if(p>.62){ctx.strokeStyle="#aa3e2d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(dragonX-12,dragonY+18);ctx.lineTo(dragonX-6,dragonY+55);ctx.moveTo(dragonX+2,dragonY+17);ctx.lineTo(dragonX+12,dragonY+51);ctx.stroke();}}
+
     } else if (level.decor === "kitchen") {
       ctx.fillStyle="#aebfbb";ctx.fillRect(0,70,W,430);
       ctx.strokeStyle="rgba(70,88,86,.22)";ctx.lineWidth=1;
@@ -3077,6 +3077,18 @@
     ctx.fillStyle="#efce55";for(const [x,y,r] of [[48,-1,12],[64,5,10],[55,13,13],[73,15,9]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9c7623";ctx.beginPath();ctx.arc(x+3,y-2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#efce55";}
     if(Math.abs(boatTilt)>.38){ctx.fillStyle="#fff";ctx.font="900 14px system-ui";ctx.textAlign="center";ctx.fillText("OH NO",0,-67);}
     ctx.restore();
+    if(boatPickupStartedAt){
+      const p=Math.max(0,Math.min(1,(performance.now()-boatPickupStartedAt)/2800));
+      const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;
+      drawRedDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1);
+      if(p>.62){
+        ctx.strokeStyle="#aa3e2d";ctx.lineWidth=5;ctx.beginPath();
+        ctx.moveTo(dragonX-12,dragonY+18);ctx.lineTo(dragonX-6,dragonY+55);
+        ctx.moveTo(dragonX+2,dragonY+17);ctx.lineTo(dragonX+12,dragonY+51);ctx.stroke();
+        drawJaneWalker(dragonX-5,dragonY+70,.38,now*.01,false);
+        ctx.save();ctx.translate(dragonX-54,dragonY+45);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,9,16,11,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292a2e";ctx.beginPath();ctx.ellipse(12,3,10,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
+      }
+    }
   }
 
   function draw(time = 0) {
