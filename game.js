@@ -134,7 +134,7 @@
     1: new Set(["chameleon","crested","newt","frog","boa"]),
     2: new Set(["raccoon","opossum","bat","goat","highland","devilfox"])
   };
-  const storyLevelCount=()=>backstageMode?levels.length:selectedCharacter==="raccoon"?9:singleLevelCharacters.has(selectedCharacter)?1:standardStoryLevels.length+1;
+  const storyLevelCount=()=>backstageMode?levels.length:selectedCharacter==="raccoon"?8:singleLevelCharacters.has(selectedCharacter)?1:standardStoryLevels.length+1;
   let foxLabStridePhase=0;
   const foxLabTailAngles=[0,0,0,0,0],foxLabTailVelocities=[0,0,0,0,0];
   let foxLabLandingImpact=0;
@@ -1156,7 +1156,7 @@
     }
     if(level.decor==="boatEscape"){
       if(boatPickupStartedAt){
-        if(now-boatPickupStartedAt>=2800){showIntro(7);return;}
+        if(now-boatPickupStartedAt>=2800){showIntro(6);return;}
         updateHud();return;
       }
       const wave=Math.sin(now*.0034)+Math.sin(now*.0067+1.8)*.55;
