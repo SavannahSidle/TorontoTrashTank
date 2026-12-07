@@ -80,6 +80,7 @@
   let boatSpeed = 0;
   let boatPickupStartedAt = 0;
   let dragonFlightDistance = 0;
+  let dragonFlightHitUntil = 0;
   let worldWalkDistance = 0;
   let hissActiveUntil = 0;
   let hissCooldownUntil = 0;
@@ -613,6 +614,7 @@
     if(keyboardHelp&&level.decor==="dragonFlight")keyboardHelp.innerHTML="<strong>CLIMB / DIVE</strong> W / S OR ↑ / ↓ &nbsp; <strong>STEER</strong> ← / → &nbsp; FLIGHT ADVANCES AUTOMATICALLY";
     else if(keyboardHelp&&level.decor==="newWorldWalk")keyboardHelp.innerHTML="<strong>WALK</strong> A / D OR ← / → &nbsp; KEEP GOING TO SEE THE WORLD CHANGE";
     else if(keyboardHelp&&boatMode)keyboardHelp.innerHTML="<strong>BOAT</strong> W / ↑ FORWARD &nbsp; S / ↓ REVERSE &nbsp; ← / → STEER";
+    else if(keyboardHelp)keyboardHelp.innerHTML='<div class="control-tile move-tile"><span class="control-caption">MOVE</span><div class="key-cluster"><kbd>W</kbd><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><small>S = DOWN · OR ARROW KEYS</small></div><div class="control-tile"><span class="control-caption">JUMP</span><kbd class="wide-key">SPACE</kbd></div><div class="control-tile"><span class="control-caption">BITE</span><kbd class="wide-key">E</kbd></div><div class="control-tile"><span class="control-caption">TRASH SHIELD</span><kbd class="wide-key">R</kbd></div><div class="control-tile"><span class="control-caption">SIT</span><kbd class="wide-key">X</kbd></div>';
 
     document.querySelector('[data-control="jump"]')?.classList.toggle("hidden",travelMode&&level.decor!=="dragonFlight");
     document.querySelector('[data-control="boat-forward"]')?.classList.toggle("hidden",!boatMode&&level.decor!=="dragonFlight");
@@ -668,6 +670,7 @@
     boatSpeed = 0;
     boatPickupStartedAt = 0;
     dragonFlightDistance = 0;
+    dragonFlightHitUntil = 0;
     worldWalkDistance = 0;
     hissActiveUntil = 0;
     hissCooldownUntil = 0;
@@ -1144,6 +1147,16 @@
       player.y=Math.max(82,Math.min(442,player.y));
       dragonFlightDistance=Math.min(1500,dragonFlightDistance+105*dt);
       player.x=220;
+      const asteroidXs=[260,500,740,980,1220],asteroidY=(i)=>110+(i*73)%290;
+      if(now>dragonFlightHitUntil){
+        for(let i=0;i<asteroidXs.length;i++){
+          if(Math.abs(dragonFlightDistance-asteroidXs[i])<34&&Math.abs(player.y-asteroidY(i))<48){
+            dragonFlightDistance=Math.max(0,asteroidXs[i]-110);
+            player.y=asteroidY(i)<270?430:88;
+            dragonFlightHitUntil=now+650;tone(108,.12,"sawtooth");break;
+          }
+        }
+      }
       if(dragonFlightDistance>=1500){completeLevel();return;}
       updateHud();return;
     }
@@ -3005,6 +3018,8 @@
     for(let i=0;i<140;i++){const x=((i*137-shift*(.45+(i%4)*.12))%1040+1040)%1040-40,y=(i*83)%500,r=i%11===0?2:1;ctx.fillStyle=i%7===0?"#f2cf83":"rgba(220,232,255,.8)";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
     const planetX=790-shift*.2;ctx.fillStyle="#a85c87";ctx.beginPath();ctx.arc(planetX,190,92,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9a47d";ctx.beginPath();ctx.arc(planetX-22,166,18,0,Math.PI*2);ctx.arc(planetX+35,215,24,0,Math.PI*2);ctx.fill();
     for(let i=0;i<6;i++){const x=((390+i*270-shift*.8)%1600+1600)%1600-320,y=100+(i*79)%330;ctx.fillStyle="rgba(179,187,214,.82)";ctx.beginPath();ctx.arc(x,y,18+(i%3)*9,0,Math.PI*2);ctx.arc(x+17,y-7,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#55556e";ctx.beginPath();ctx.arc(x-5,y+8,5,0,Math.PI*2);ctx.arc(x+14,y-4,4,0,Math.PI*2);ctx.fill();}
+    const asteroidXs=[260,500,740,980,1220];
+    for(let i=0;i<asteroidXs.length;i++){const x=270+asteroidXs[i]-shift,y=110+(i*73)%290;if(x>-70&&x<W+70){ctx.fillStyle="#77798f";ctx.beginPath();ctx.arc(x,y,24+(i%3)*7,0,Math.PI*2);ctx.arc(x-13,y+10,12,0,Math.PI*2);ctx.arc(x+11,y-13,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#aaa9b7";ctx.beginPath();ctx.arc(x-8,y-8,4,0,Math.PI*2);ctx.arc(x+13,y+7,3,0,Math.PI*2);ctx.fill();}}
     drawRedDragon(270,player.y+12,1.28,Math.sin(now*.016),1);drawJaneWalker(200,player.y+48,.48,now*.012,false);
     ctx.save();ctx.translate(120,player.y+17);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,12,22,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292a2e";ctx.beginPath();ctx.ellipse(13,5,13,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9e2d6";ctx.beginPath();ctx.arc(10,3,2.5,0,Math.PI*2);ctx.arc(17,3,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.fillStyle="#f5eedc";ctx.font="800 13px system-ui";ctx.textAlign="left";ctx.fillText("SPACE FLIGHT · STEER UP AND DOWN",24,34);ctx.fillText("DISTANCE "+Math.floor(shift/15)+"%",24,56);
