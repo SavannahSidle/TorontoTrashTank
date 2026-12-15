@@ -32,6 +32,12 @@
       newWorldWalk:["Explore the new world at Jane’s own pace.","WALK","Explore left or right","A / D","EXPLORE","Meet the light","← / →"]
     };
     const b=briefs[level?.decor];
+    const descriptions={
+      boatEscape:"Boat Escape. Space, W or Up motors forward. S or Down reverses. A, D or Left and Right steer. Steer against the lean.",
+      dragonFlight:"Dragon Rescue. Move in four directions with WASD or arrow keys. Space climbs. Avoid red hazards while flying automatically.",
+      newWorldWalk:"A World That Moves. Walk independently with A and D or the left and right arrow keys."
+    };
+    canvas.setAttribute("aria-label",descriptions[level?.decor]||"Toronto Trash Tank. Move with arrow keys or WASD, Space to jump, E to bite, and R for a trash shield.");
     if(objectiveCopy)objectiveCopy.textContent=b?b[0]:defaultObjective;
     if(fieldKit){
       if(!b){fieldKit.innerHTML=defaultFieldKit;fieldKit.setAttribute("aria-label","Raccoon abilities");}
@@ -785,7 +791,8 @@
     const preyTotal = levels[levelIndex].insects.length;
     const miceTotal=(levels[levelIndex].mice||[]).length;
     const collectibleLabel=selectedCharacter==="raccoon"&&levels[levelIndex].decor==="towerRestaurant"?"FANCY FOOD":selectedCharacter==="raccoon"&&levels[levelIndex].decor==="parachute"?"AIRBORNE SNACKS":character.collectible;
-    bugLabel.textContent = `${collectibleLabel} ${collected}/${preyTotal}${miceTotal?` · MICE ${miceCollected}/${miceTotal}`:""}`;
+    const sceneLabel={boatEscape:"WATER ROUTE",dragonFlight:"AUTO FORWARD",newWorldWalk:"NEW WORLD"}[levels[levelIndex]?.decor];
+    bugLabel.textContent = sceneLabel || `${collectibleLabel} ${collected}/${preyTotal}${miceTotal?` · MICE ${miceCollected}/${miceTotal}`:""}`;
     if (levels[levelIndex]?.underwater && selectedCharacter !== "newt") {
       abilityLabel.textContent = `AIR ${Math.max(0, Math.ceil(air))}% · ${character.ability}`;
     } else if(levels[levelIndex]?.decor==="dragonFlight") {
