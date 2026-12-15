@@ -21,6 +21,26 @@
   const abilityButton = document.querySelector("#abilityButton");
   const tongueButton = document.querySelector("#tongueButton");
   const sitButton = document.querySelector("#sitButton");
+  const objectiveCopy=document.querySelector(".objective-copy");
+  const fieldKit=document.querySelector(".ability-card");
+  const defaultFieldKit=fieldKit?.innerHTML;
+  const defaultObjective=objectiveCopy?.textContent;
+  function setSceneBrief(level){
+    const briefs={
+      boatEscape:["Motor toward the open water. Steer against the lean to keep the cheese aboard.","FORWARD","Space / W / ↑","SPACE","STEER","Balance the boat","A / D"],
+      dragonFlight:["Steer through the red-ringed hazards. The dragon flies forward automatically.","MOVE","W A S D / arrows","WASD","CLIMB","Space or W / ↑","SPACE"],
+      newWorldWalk:["Explore the new world at Jane’s own pace.","WALK","Explore left or right","A / D","EXPLORE","Meet the light","← / →"]
+    };
+    const b=briefs[level?.decor];
+    if(objectiveCopy)objectiveCopy.textContent=b?b[0]:defaultObjective;
+    if(fieldKit){
+      if(!b){fieldKit.innerHTML=defaultFieldKit;fieldKit.setAttribute("aria-label","Raccoon abilities");}
+      else{
+        fieldKit.setAttribute("aria-label","Level controls");
+        fieldKit.innerHTML='<span class="rail-label">FIELD KIT</span><div class="ability-row"><span class="ability-symbol bite-symbol" aria-hidden="true">➜</span><span><strong>'+b[1]+'</strong><small>'+b[2]+'</small></span><kbd>'+b[3]+'</kbd></div><div class="ability-row"><span class="ability-symbol shield-symbol" aria-hidden="true">↗</span><span><strong>'+b[4]+'</strong><small>'+b[5]+'</small></span><kbd>'+b[6]+'</kbd></div>';
+      }
+    }
+  }
 
   const W = canvas.width;
   const H = canvas.height;
@@ -605,6 +625,7 @@
 
   function showIntro(index) {
     levelIndex = index;
+    setSceneBrief(levels[index]);
     const level = levels[index];
     state = "intro";
     showPanel(level.label, level.title, level.intro, index === 0 ? "START LEVEL" : "CONTINUE", () => startLevel(index));
@@ -623,6 +644,7 @@
   function startLevel(index) {
     levelIndex = index;
     const level = levels[index];
+    setSceneBrief(level);
     const boatMode=level.decor==="boatEscape";
     const travelMode=boatMode||level.decor==="dragonFlight"||level.decor==="newWorldWalk";
     const keyboardHelp=document.querySelector(".keyboard-help");
@@ -1660,7 +1682,7 @@
         ctx.fillStyle="rgba(42,101,119,.8)";ctx.strokeStyle="rgba(202,235,231,.8)";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-17,0);ctx.quadraticCurveTo(-7,-8,8,-5);ctx.quadraticCurveTo(15,-3,18,0);ctx.quadraticCurveTo(9,6,-4,5);ctx.quadraticCurveTo(-13,4,-17,0);ctx.closePath();ctx.fill();ctx.stroke();
         ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-23,-7);ctx.lineTo(-21,0);ctx.lineTo(-23,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-5);ctx.lineTo(1,-11);ctx.lineTo(5,-5);ctx.moveTo(-2,5);ctx.lineTo(2,10);ctx.lineTo(6,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="rgba(224,246,239,.9)";ctx.beginPath();ctx.arc(12,-1.5,1.35,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle="rgba(239,250,234,.94)";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(10,0);ctx.quadraticCurveTo(0,-1,-9,0);ctx.lineTo(-19,0);ctx.stroke();for(let rib=0;rib<4;rib++){const rx=6-rib*4;ctx.beginPath();ctx.moveTo(rx,-1);ctx.quadraticCurveTo(rx-2,-4,rx-5,-4);ctx.moveTo(rx,-1);ctx.quadraticCurveTo(rx-2,3,rx-5,3);ctx.stroke();}ctx.beginPath();ctx.arc(8,0,4.5,-1.15,1.15);ctx.moveTo(2,1);ctx.lineTo(-3,8);ctx.lineTo(-7,3);ctx.stroke();ctx.restore();}
-      ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="900 12px system-ui";ctx.textAlign="left";drawKraken(t);ctx.fillText("ESCAPE "+Math.floor(boatDistance/3)+"%",28,82);
+      ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="900 12px system-ui";ctx.textAlign="left";drawKraken(t);ctx.fillText("ESCAPE "+Math.floor(boatDistance/9)+"%",28,82);
 
     } else if (level.decor === "kitchen") {
       ctx.fillStyle="#aebfbb";ctx.fillRect(0,70,W,430);
@@ -3012,7 +3034,7 @@
     drawPurpleDragon(flightX,player.y+12,1.28,Math.sin(now*.016),1);
     ctx.restore();
     if(now<flightDamageFlash){ctx.fillStyle="rgba(255,50,70,.18)";ctx.fillRect(0,0,W,H);}
-    ctx.fillStyle="#f5eedc";ctx.font="800 13px system-ui";ctx.textAlign="left";ctx.fillText("SPACE FLIGHT · WASD / ARROWS",24,34);ctx.fillText("DISTANCE "+Math.floor(shift/FLIGHT_LENGTH*100)+"% · LIVES "+lives,24,56);
+
   }
   function drawNewWorldWalkScene(now){
     const d=worldWalkDistance,scene=Math.min(2,Math.floor(d/600));const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,["#16233d","#392d58","#14283e"][scene]);sky.addColorStop(1,["#4c5361","#6f5473","#394d3b"][scene]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -3029,8 +3051,8 @@
       glow.addColorStop(0,"#caffdf");glow.addColorStop(1,"rgba(110,255,211,0)");
       ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,sy,30,0,Math.PI*2);ctx.fill();
     }
-    ctx.fillStyle="rgba(9,12,24,.68)";roundedRect(20,22,340,38,10);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="left";ctx.fillText(scene===0?"THE GLOWING GROVE":scene===1?"THE FERN SEA":"THE OLD HUNTING GROUNDS",34,46);
-    if(d>=320){ctx.fillStyle="#f2edf3";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("A light stirs nearby. Jane can explore at her own pace.",480,84);}
+    ctx.fillStyle="rgba(9,12,24,.68)";roundedRect(20,78,240,32,10);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="left";ctx.fillText(scene===0?"THE GLOWING GROVE":scene===1?"THE FERN SEA":"THE OLD HUNTING GROUNDS",34,100);
+    if(d>=320){ctx.fillStyle="#f2edf3";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("A light stirs nearby. Jane can explore at her own pace.",480,127);}
   }
 
   function drawBoatEscape(now){

@@ -5,7 +5,7 @@
 <div class="grid" id="poses"></div><div class="tools"><button id="animate" aria-pressed="true">Pause motion</button></div>
 <h2>Meet S</h2><p>Three possible magical companions. Preview each entrance and choose a favourite.</p>
 <div class="grid" id="spirits"></div><p id="choice" aria-live="polite"></p><small>Concept previews only. S’s design is awaiting your choice.</small>
-</main><script src="art.js"></script><script>
+</main><script src="art.js?v=20261215-2"></script><script>
 const poses=document.querySelector('#poses'), spirits=document.querySelector('#spirits');
 function card(parent,title,w,h,extra=''){
  const el=document.createElement('section');el.className='card';el.innerHTML='<canvas width="'+w+'" height="'+h+'"></canvas><div class="info"><strong>'+title+'</strong>'+extra+'</div>';parent.append(el);return el;
@@ -21,7 +21,7 @@ function bg(c,w,h){let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3026
 function jane(c,x,y){c.save();c.translate(x,y);TankArt.path(c,'M-10 -42 L9 -42 L12 -23 L8 -3 L2 -3 L0 -21 L-4 -3 L-11 -3 L-8 -25Z','#171722');TankArt.oval(c,0,-51,9,11,'#c68f6d');TankArt.path(c,'M-9 -53 Q-9 -67 2 -64 Q13 -62 10 -50 L10 -40 Q13 -37 16 -40 Q14 -33 7 -38 L-7 -38 Q-14 -34 -16 -40 Q-11 -38 -10 -43Z','#3b241c');c.restore()}
 function frame(t){if(!last)last=t;if(running)clock+=Math.min(50,t-last);last=t;
  dragonCards.forEach((el,i)=>{const c=el.querySelector('canvas').getContext('2d');bg(c,360,250);c.save();c.translate(180,130+Math.sin(clock*.002)*3);c.scale(1.25,1.25);TankArt.dragon(c,0,0,1,i===0?0:i===1?-1:1);c.restore()});
- spiritCards.forEach((el,i)=>{const c=el.querySelector('canvas').getContext('2d');bg(c,360,210);c.fillStyle='#485b4c';c.fillRect(0,171,360,39);jane(c,115,170);const p=Math.min(1,(t-starts[i])/2200);TankArt.spirit(c,330-125*(p*p*(3-2*p)),165,i,clock,1.35);});
+ spiritCards.forEach((el,i)=>{const c=el.querySelector('canvas').getContext('2d');bg(c,360,210);c.fillStyle='#485b4c';c.fillRect(0,171,360,39);TankArt.jane(c,115,170,.8,0,1);const p=Math.min(1,(t-starts[i])/2200);TankArt.spirit(c,330-125*(p*p*(3-2*p))+Math.sin(clock*.0015+i)*8,165,i,clock,.85);});
  requestAnimationFrame(frame)
 }requestAnimationFrame(frame);
 </script></body></html>
