@@ -579,7 +579,7 @@
     state="level-select";
     panelKicker.textContent=allowAllLevels?"DEVELOPMENT LEVEL SELECT":"BACKSTAGE MODE";
     panelTitle.textContent="Choose a level.";
-    panelText.textContent=`Testing as ${characters[selectedCharacter].name}. Press L to jump to any level; Shift+U unlocks every exit.`;
+    panelText.textContent=`Testing as ${characters[selectedCharacter].name}. Press Shift+L to jump to any level; Shift+U unlocks every exit.`;
     primaryButton.classList.add("hidden");
     characterSelect.classList.add("hidden");
     crestedSkinSelect?.classList.add("hidden");
@@ -2985,8 +2985,8 @@
   function drawJaneWalker(x,y,scale=1,phase=0,facing=1){
     TankArt.jane(ctx,x,y,scale,phase,facing);
   }
-  function drawPurpleDragon(x,y,scale=1,flap=0,facing=1){
-    TankArt.dragon(ctx,x,y,scale,flap,facing);
+  function drawPurpleDragon(x,y,scale=1,flap=0,facing=1,withRiders=true){
+    TankArt.dragon(ctx,x,y,scale,flap,facing,withRiders);
   }
   function drawKraken(now){
     const rise=Math.max(0,Math.min(1,(boatDistance-610)/170));if(!rise)return;ctx.save();ctx.globalAlpha=rise;
@@ -3044,16 +3044,18 @@
     ctx.fillStyle="#e8e1d2";roundedRect(-38,-14,78,27,5);ctx.fill();ctx.fillStyle="#26343a";ctx.fillRect(-24,-9,20,13);ctx.fillRect(7,-9,20,13);
     // Deck platform sits at Jane's feet so her full silhouette stays visible.
     ctx.fillStyle="#b9864d";ctx.fillRect(-66,7,132,5);ctx.fillStyle="#e0b775";ctx.fillRect(-66,7,132,2);
+    ctx.save();ctx.globalAlpha=boatPickupStartedAt?Math.max(0,Math.min(1,1-(now-boatPickupStartedAt-1650)/250)):1;
     drawJaneWalker(-22,8,.85,0,1);
     // Tiny Trash Tank and the evidence pile remain aboard.
     ctx.save();ctx.translate(26,-20+Math.sin(now*.018)*2);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,8,18,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#25282a";ctx.beginPath();ctx.ellipse(12,2,11,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d4d0c5";ctx.beginPath();ctx.arc(10,0,2.5,0,Math.PI*2);ctx.arc(16,0,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.fillStyle="#efce55";for(const [x,y,r] of [[48,-1,12],[64,5,10],[55,13,13],[73,15,9]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9c7623";ctx.beginPath();ctx.arc(x+3,y-2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#efce55";}
+    ctx.restore();
     if(Math.abs(boatTilt)>.38){ctx.fillStyle="#fff";ctx.font="900 14px system-ui";ctx.textAlign="center";ctx.fillText("OH NO",0,-67);}
     ctx.restore();
     if(boatPickupStartedAt){
       const p=Math.max(0,Math.min(1,(performance.now()-boatPickupStartedAt)/2800));
       const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;
-      drawPurpleDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1);
+      drawPurpleDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1,p>.62);
     }
   }
 
