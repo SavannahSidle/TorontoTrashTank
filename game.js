@@ -319,7 +319,7 @@
     },
     {
       label:"LEVEL 7 · SKY PICKUP",title:"The Dragon Rescue",
-      intro:"The Kraken is behind you. A red dragon dives out of the clouds and scoops up Jane and the Trash Tank. Hold W / ↑ to climb, S / ↓ to dive, and steer through the strange lights ahead.",
+      intro:"The Kraken is behind you. A purple dragon dives out of the clouds and scoops up Jane and the Trash Tank. Hold W / ↑ to climb, S / ↓ to dive, and steer through the strange lights ahead.",
       completeTitle:"The shoreline falls away.",completeText:"Jane and the raccoon are safely aboard. The dragon climbs past the clouds and keeps going—much, much farther than Toronto.",
       palette:["#263a58","#e29a83","#36566b","#f6d886"],start:[220,250],exit:[9999,0,1,1],
       platforms:[],vines:[],insects:[],hazards:[],decor:"dragonFlight",habitat:"raccoon"
@@ -2997,15 +2997,30 @@
     ctx.fillStyle=isS?"#437cb7":"#684328";ctx.beginPath();ctx.arc(-4.5,-88,1.5,0,Math.PI*2);ctx.arc(4.5,-88,1.5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#fff";ctx.font="900 9px system-ui";ctx.textAlign="center";ctx.fillText(isS?"S":"JANE",0,-116);ctx.restore();
   }
-  function drawRedDragon(x,y,scale=1,flap=0,facing=1){
-    ctx.save();ctx.translate(x,y);ctx.scale(facing*scale,scale);
-    ctx.fillStyle="#8e3025";ctx.beginPath();ctx.moveTo(-66,4);ctx.quadraticCurveTo(-32,-27,10,-15);ctx.quadraticCurveTo(42,-10,58,2);ctx.quadraticCurveTo(34,24,-5,21);ctx.quadraticCurveTo(-42,20,-66,4);ctx.fill();
-    ctx.strokeStyle="#aa3e2d";ctx.lineWidth=9;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-53,5);ctx.quadraticCurveTo(-82,-12,-103,-25);ctx.quadraticCurveTo(-90,-2,-112,10);ctx.stroke();
-    ctx.fillStyle="#bd4930";ctx.beginPath();ctx.moveTo(34,-5);ctx.quadraticCurveTo(46,-36,65,-37);ctx.lineTo(84,-27);ctx.lineTo(96,-19);ctx.lineTo(79,-10);ctx.lineTo(52,0);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#efb080";ctx.beginPath();ctx.ellipse(91,-19,7,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f2cf69";ctx.beginPath();ctx.arc(71,-29,3.3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#241b19";ctx.beginPath();ctx.arc(72,-29,1.3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#773024";ctx.beginPath();ctx.moveTo(47,-30);ctx.lineTo(39,-48);ctx.lineTo(59,-35);ctx.moveTo(67,-36);ctx.lineTo(68,-51);ctx.lineTo(78,-31);ctx.fill();
-    const wing=flap*8;ctx.fillStyle="#d86a3a";ctx.beginPath();ctx.moveTo(-6,-13);ctx.quadraticCurveTo(-23,-45-wing,-48,-42);ctx.quadraticCurveTo(-30,-29,-47,-12);ctx.quadraticCurveTo(-28,-21,-6,-8);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(2,-12);ctx.quadraticCurveTo(8,-50+wing,33,-55);ctx.quadraticCurveTo(29,-32,16,-8);ctx.closePath();ctx.fill();
-    ctx.strokeStyle="#f0d5a0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,19);ctx.lineTo(-12,31);ctx.lineTo(-3,31);ctx.moveTo(24,17);ctx.lineTo(21,28);ctx.lineTo(30,28);ctx.stroke();ctx.restore();
+  function drawPurpleDragon(x,y,scale=1,flap=0,facing=1){
+    ctx.save();ctx.translate(x,y);ctx.scale(facing*scale*.72,scale*.72);ctx.translate(-150,-95);
+    ctx.lineJoin="round";ctx.lineCap="round";
+    const paint=(path,fill,stroke="#30204b",width=2.2)=>{const p=new Path2D(path);if(fill){ctx.fillStyle=fill;ctx.fill(p);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p);}};
+    const body=ctx.createLinearGradient(130,47,165,130);body.addColorStop(0,"#d58bff");body.addColorStop(.55,"#9950db");body.addColorStop(1,"#54249d");
+    ctx.save();ctx.translate(115,99);ctx.rotate(flap*.10);ctx.translate(-115,-99);
+    paint("M130 87 Q100 100 74 112 Q47 125 22 96 Q32 138 73 134 Q106 132 142 108Z","#9950db");
+    paint("M22 96 L17 83 35 94 36 106Z","#ffc64e");ctx.restore();
+    ctx.save();ctx.translate(161,96);ctx.rotate(flap*.30);ctx.translate(-161,-96);
+    paint("M161 96 Q149 48 87 21 Q104 53 75 72 Q101 68 114 88 Q135 79 161 96Z","#eea33e");
+    paint("M161 96 Q142 52 87 21 M161 96 Q119 55 75 72 M161 96 Q135 68 114 88",null,"#74429c",3.5);ctx.restore();
+    paint("M107 104 Q107 78 143 78 Q168 75 185 63 L207 76 Q201 97 176 111 Q151 131 118 119Z",body);
+    paint("M135 115 Q161 114 184 91 Q181 109 157 118Z","#ffc64e","#70449b",1);
+    paint("M115 111 Q104 126 112 134 L129 133 135 127 124 124 134 113","#9950db");
+    paint("M169 96 Q162 113 172 122 L187 120 190 115 179 114 183 98","#9950db");
+    paint("M173 68 L166 51 181 59 183 47 195 58Z","#ffc64e");
+    paint("M187 64 Q185 48 206 47 Q225 46 232 61 L253 66 Q264 71 254 83 Q241 94 215 86 Q194 88 187 74Z",body);
+    paint("M197 54 Q177 42 181 29 Q195 38 205 49 M213 49 Q209 35 216 27 L226 51","#ffc64e");
+    const oval=(x,y,rx,ry,c)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();};
+    oval(214,62,8,10,"#fff0bd");oval(217,62,3.5,7,"#29213d");oval(219,58,2,2,"white");oval(247,70,2.5,2.5,"#412246");
+    paint("M227 80 Q242 85 253 78",null);
+    paint("M135 81 L128 66 144 75 145 62 159 77 164 68 176 76Z","#ffc64e");
+    paint("M119 94 q5 -6 10 0 q5 -6 10 0 M134 102 q5 -6 10 0",null,"#d58bff",1.6);
+    ctx.restore();
   }
   function drawKraken(now){
     const rise=Math.max(0,Math.min(1,(boatDistance-610)/170));if(!rise)return;ctx.save();ctx.globalAlpha=rise;
@@ -3020,7 +3035,7 @@
     for(let i=0;i<6;i++){const x=((390+i*270-shift*.8)%1600+1600)%1600-320,y=100+(i*79)%330;ctx.fillStyle="rgba(179,187,214,.82)";ctx.beginPath();ctx.arc(x,y,18+(i%3)*9,0,Math.PI*2);ctx.arc(x+17,y-7,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#55556e";ctx.beginPath();ctx.arc(x-5,y+8,5,0,Math.PI*2);ctx.arc(x+14,y-4,4,0,Math.PI*2);ctx.fill();}
     const asteroidXs=[260,500,740,980,1220];
     for(let i=0;i<asteroidXs.length;i++){const x=270+asteroidXs[i]-shift,y=110+(i*73)%290;if(x>-70&&x<W+70){ctx.fillStyle="#77798f";ctx.beginPath();ctx.arc(x,y,24+(i%3)*7,0,Math.PI*2);ctx.arc(x-13,y+10,12,0,Math.PI*2);ctx.arc(x+11,y-13,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#aaa9b7";ctx.beginPath();ctx.arc(x-8,y-8,4,0,Math.PI*2);ctx.arc(x+13,y+7,3,0,Math.PI*2);ctx.fill();}}
-    drawRedDragon(270,player.y+12,1.28,Math.sin(now*.016),1);drawJaneWalker(200,player.y+48,.48,now*.012,false);
+    drawPurpleDragon(270,player.y+12,1.28,Math.sin(now*.016),1);drawJaneWalker(200,player.y+48,.48,now*.012,false);
     ctx.save();ctx.translate(120,player.y+17);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,12,22,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292a2e";ctx.beginPath();ctx.ellipse(13,5,13,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9e2d6";ctx.beginPath();ctx.arc(10,3,2.5,0,Math.PI*2);ctx.arc(17,3,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.fillStyle="#f5eedc";ctx.font="800 13px system-ui";ctx.textAlign="left";ctx.fillText("SPACE FLIGHT · STEER UP AND DOWN",24,34);ctx.fillText("DISTANCE "+Math.floor(shift/15)+"%",24,56);
   }
@@ -3095,7 +3110,7 @@
     if(boatPickupStartedAt){
       const p=Math.max(0,Math.min(1,(performance.now()-boatPickupStartedAt)/2800));
       const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;
-      drawRedDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1);
+      drawPurpleDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1);
       if(p>.62){
         ctx.strokeStyle="#aa3e2d";ctx.lineWidth=5;ctx.beginPath();
         ctx.moveTo(dragonX-12,dragonY+18);ctx.lineTo(dragonX-6,dragonY+55);
