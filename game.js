@@ -82,6 +82,20 @@
   let dragonFlightDistance = 0;
   let dragonFlightHitUntil = 0;
   let worldWalkDistance = 0;
+  let flightX = 270, flightBank = 0, flightDamageFlash = 0;
+  let boatRoll = 0, boatRollSpeed = 0, boatCapsizeAt = 0;
+  let spiritX = 0, spiritTarget = 0, walkPhase = 0;
+  const FLIGHT_LENGTH = 7350;
+  const flightHazards = [];
+  // Distance is measured along the scrolling world. Each obstacle has one
+  // shared geometry for drawing and collision.
+  for (let i=0; i<28; i++) {
+    const distance=760+i*235;
+    if (distance>3300 && distance<4150) continue;
+    const passage=distance>2100 && distance<3300;
+    const ys=passage ? [110,425] : i%4===0 ? [145,365] : [145+((i*83)%240)];
+    for (let j=0;j<ys.length;j++) flightHazards.push({distance,y:ys[j],radius:24+(i%3)*5,seed:i*2+j});
+  }
   let hissActiveUntil = 0;
   let hissCooldownUntil = 0;
   let playDeadUntil = 0;
@@ -327,7 +341,7 @@
     {
       label:"LEVEL 8 · NEW WORLD",title:"A World That Moves",
       intro:"The dragon lands in an unfamiliar world. Jane walks ahead while the scenery changes around her. Keep walking; someone will catch up.",
-      completeTitle:"Two sets of footprints.",completeText:"Jane has crossed the first stretch of the new world. S has found her, and the two of them keep walking.",
+      completeTitle:"Two sets of footprints.",completeText:"Jane has crossed the first stretch of the new world. A curious light has appeared. Jane decides where to go next.",
       palette:["#18283a","#73588d","#47614f","#d9f188"],start:[240,400],exit:[9999,0,1,1],
       platforms:[],vines:[],insects:[],hazards:[],decor:"newWorldWalk",habitat:"raccoon"
     }
@@ -538,7 +552,8 @@
 
   function showMenu() {
     state = "menu";
-    showPanel("STORY MODE", "The enclosure door is open.", "This is almost certainly a trap. Choose the small criminal responsible.", "CHOOSE CHARACTER", showCharacterSelect);
+    if(standaloneTrashTank){selectedCharacter="raccoon";applyCharacterHabitat();showIntro(0);return;}
+    showPanel("STORY MODE", "The enclosure door is open.", "This is almost certainly a trap.", "START LEVEL", ()=>{applyCharacterHabitat();showIntro(0);});
   }
 
   function showCharacterSelect() {
@@ -599,8 +614,8 @@
       secondaryButton.onclick=showLevelSelect;
       secondaryButton.classList.remove("hidden");
     }else if(index===0){
-      secondaryButton.textContent=standaloneTrashTank?"LEVEL SELECT":"BACK TO CHARACTERS";
-      secondaryButton.onclick=standaloneTrashTank?showLevelSelect:showCharacterSelect;
+      secondaryButton.textContent="LEVEL SELECT";
+      secondaryButton.onclick=()=>showLevelSelect(false,true);
       secondaryButton.classList.remove("hidden");
     }
   }
@@ -611,12 +626,13 @@
     const boatMode=level.decor==="boatEscape";
     const travelMode=boatMode||level.decor==="dragonFlight"||level.decor==="newWorldWalk";
     const keyboardHelp=document.querySelector(".keyboard-help");
-    if(keyboardHelp&&level.decor==="dragonFlight")keyboardHelp.innerHTML="<strong>CLIMB / DIVE</strong> W / S OR ↑ / ↓ &nbsp; <strong>STEER</strong> ← / → &nbsp; FLIGHT ADVANCES AUTOMATICALLY";
-    else if(keyboardHelp&&level.decor==="newWorldWalk")keyboardHelp.innerHTML="<strong>WALK</strong> A / D OR ← / → &nbsp; KEEP GOING TO SEE THE WORLD CHANGE";
-    else if(keyboardHelp&&boatMode)keyboardHelp.innerHTML="<strong>BOAT</strong> W / ↑ FORWARD &nbsp; S / ↓ REVERSE &nbsp; ← / → STEER";
-    else if(keyboardHelp)keyboardHelp.innerHTML='<div class="control-tile move-tile"><span class="control-caption">MOVE</span><div class="key-cluster"><kbd>W</kbd><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><small>S = DOWN · OR ARROW KEYS</small></div><div class="control-tile"><span class="control-caption">JUMP</span><kbd class="wide-key">SPACE</kbd></div><div class="control-tile"><span class="control-caption">BITE</span><kbd class="wide-key">E</kbd></div><div class="control-tile"><span class="control-caption">TRASH SHIELD</span><kbd class="wide-key">R</kbd></div><div class="control-tile"><span class="control-caption">SIT</span><kbd class="wide-key">X</kbd></div>';
+    keyboardHelp?.classList.toggle("travel-help",travelMode);
+    if(keyboardHelp&&level.decor==="dragonFlight")keyboardHelp.innerHTML='<div class="travel-hint"><strong>MOVE</strong> W A S D / ARROWS · SPACE CLIMB · AUTO FORWARD</div>';
+    else if(keyboardHelp&&level.decor==="newWorldWalk")keyboardHelp.innerHTML='<div class="travel-hint"><strong>WALK</strong> A / D OR ← / → · EXPLORE THE WORLD</div>';
+    else if(keyboardHelp&&boatMode)keyboardHelp.innerHTML='<div class="travel-hint"><strong>BOAT</strong> SPACE / W / ↑ FORWARD · S / ↓ REVERSE · A / D / ← / → STEER</div>';
+    else if(keyboardHelp)keyboardHelp.innerHTML='<div class="control-tile move-tile"><span class="control-caption">MOVE</span><div class="key-cluster"><kbd>W</kbd><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><small>or arrow keys</small></div><div class="control-tile"><span class="control-caption">JUMP</span><kbd class="wide-key">SPACE</kbd></div><div class="control-tile"><span class="control-caption">BITE</span><kbd class="wide-key">E</kbd></div><div class="control-tile"><span class="control-caption">TRASH SHIELD</span><kbd class="wide-key">R</kbd></div><div class="control-tile"><span class="control-caption">SIT</span><kbd class="wide-key">X</kbd></div>';
 
-    document.querySelector('[data-control="jump"]')?.classList.toggle("hidden",travelMode&&level.decor!=="dragonFlight");
+    document.querySelector('[data-control="jump"]')?.classList.toggle("hidden",travelMode);
     document.querySelector('[data-control="boat-forward"]')?.classList.toggle("hidden",!boatMode&&level.decor!=="dragonFlight");
     document.querySelector('[data-control="boat-reverse"]')?.classList.toggle("hidden",!boatMode&&level.decor!=="dragonFlight");
     for(const control of ["primary","secondary","sit"])document.querySelector(`[data-control="${control}"]`)?.classList.toggle("hidden",travelMode);
@@ -671,6 +687,9 @@
     boatPickupStartedAt = 0;
     dragonFlightDistance = 0;
     dragonFlightHitUntil = 0;
+    flightX=270;flightBank=0;flightDamageFlash=0;
+    boatRoll=0;boatRollSpeed=0;boatCapsizeAt=0;
+    spiritX=0;spiritTarget=0;walkPhase=0;
     worldWalkDistance = 0;
     hissActiveUntil = 0;
     hissCooldownUntil = 0;
@@ -748,7 +767,7 @@
     if (levels[levelIndex]?.underwater && selectedCharacter !== "newt") {
       abilityLabel.textContent = `AIR ${Math.max(0, Math.ceil(air))}% · ${character.ability}`;
     } else if(levels[levelIndex]?.decor==="dragonFlight") {
-      abilityLabel.textContent=`DRAGON FLIGHT · ${Math.floor(dragonFlightDistance/15)}%`;
+      abilityLabel.textContent=`DRAGON FLIGHT · ${Math.floor(dragonFlightDistance/FLIGHT_LENGTH*100)}%`;
     } else if(levels[levelIndex]?.decor==="newWorldWalk") {
       abilityLabel.textContent=`WALKING · ${Math.floor(worldWalkDistance/10)} m`;
     } else if (selectedCharacter === "crested") {
@@ -1141,55 +1160,77 @@
       return;
     }
     if(level.decor==="dragonFlight"){
-      const up=keys.ArrowUp||keys.KeyW||keys.Space||keys.touchBoatForward;
-      const down=keys.ArrowDown||keys.KeyS||keys.touchBoatReverse;
-      if(up)player.y-=250*dt;if(down)player.y+=250*dt;
-      player.y=Math.max(82,Math.min(442,player.y));
-      dragonFlightDistance=Math.min(1500,dragonFlightDistance+105*dt);
-      player.x=220;
-      const asteroidXs=[260,500,740,980,1220],asteroidY=(i)=>110+(i*73)%290;
+      const dx=Number(!!right)-Number(!!left);
+      const dy=Number(!!up)-Number(!!down);
+      const norm=Math.hypot(dx,dy)||1;
+      flightX=Math.max(105,Math.min(W-105,flightX+dx/norm*260*dt));
+      player.y=Math.max(90,Math.min(H-75,player.y-dy/norm*260*dt));
+      flightBank+=(dy/norm*.14-flightBank)*Math.min(1,dt*7);
+      dragonFlightDistance=Math.min(FLIGHT_LENGTH,dragonFlightDistance+105*dt);
       if(now>dragonFlightHitUntil){
-        for(let i=0;i<asteroidXs.length;i++){
-          if(Math.abs(dragonFlightDistance-asteroidXs[i])<34&&Math.abs(player.y-asteroidY(i))<48){
-            dragonFlightDistance=Math.max(0,asteroidXs[i]-110);
-            player.y=asteroidY(i)<270?430:88;
-            dragonFlightHitUntil=now+650;tone(108,.12,"sawtooth");break;
+        for(const h of flightHazards){
+          const hx=270+h.distance-dragonFlightDistance;
+          const ex=(flightX-hx)/(h.radius+55),ey=(player.y+12-h.y)/(h.radius+23);
+          if(ex*ex+ey*ey<1){
+            lives--;dragonFlightHitUntil=now+1400;flightDamageFlash=now+350;
+            tone(108,.12,"sawtooth");
+            if(lives<=0){state="dead";showPanel("FLIGHT INTERRUPTED","Dragon needs a breather.","The sky has filed an incident report.","RETRY FLIGHT",()=>startLevel(levelIndex),true);return;}
+            break;
           }
         }
       }
-      if(dragonFlightDistance>=1500){completeLevel();return;}
+      player.x=flightX;
+      if(dragonFlightDistance>=FLIGHT_LENGTH){completeLevel();return;}
       updateHud();return;
     }
     if(level.decor==="newWorldWalk"){
-      const step=(right?1:0)-(left?1:0);
+      const step=Number(!!right)-Number(!!left);
+      const old=worldWalkDistance;
       worldWalkDistance=Math.max(0,Math.min(1800,worldWalkDistance+step*165*dt));
-      player.x=260;player.y=400;player.facing=right?1:left?-1:player.facing;
+      walkPhase+=(worldWalkDistance-old)*.09;
+      player.x=260;player.y=400;
+      if(step)player.facing=step;
+      // S has its own position and can pause or move ahead independently.
+      if(worldWalkDistance>=320){
+        spiritTarget=worldWalkDistance>=1100?110:Math.sin(now*.0015)*45+55;
+        spiritX+=Math.max(-90*dt,Math.min(90*dt,spiritTarget-spiritX));
+      }else spiritX=0;
       if(worldWalkDistance>=1800){completeLevel();return;}
       updateHud();return;
     }
     if(level.decor==="boatEscape"){
+      if(boatCapsizeAt){
+        if(now-boatCapsizeAt>=1100){
+          state="dead";showPanel("BOAT CAPSIZED","The cheese is taking on water.","Steer against the lean to recover your balance.","TRY AGAIN",()=>startLevel(levelIndex),true);
+        }
+        return;
+      }
       if(boatPickupStartedAt){
         if(now-boatPickupStartedAt>=2800){showIntro(6);return;}
         updateHud();return;
       }
       const wave=Math.sin(now*.0034)+Math.sin(now*.0067+1.8)*.55;
       const waveStrength=1+boatDistance/900,targetY=342+wave*34*waveStrength;
-      if(left)player.vx-=620*dt;if(right)player.vx+=620*dt;if(up)player.vy-=300*dt;if(down)player.vy+=300*dt;
+      if(left)player.vx-=620*dt;if(right)player.vx+=620*dt;
+      if(up)player.vy-=300*dt;if(down)player.vy+=300*dt;
       player.vx*=Math.pow(.11,dt);player.vy+=(targetY-player.y)*3.1*dt;player.vy*=Math.pow(.2,dt);
       player.x=Math.max(95,Math.min(760,player.x+player.vx*dt));player.y=Math.max(245,Math.min(420,player.y+player.vy*dt));
-      const targetTilt=Math.max(-.65,Math.min(.65,player.vy*.0045+wave*.2*waveStrength));boatTilt+=(targetTilt-boatTilt)*Math.min(1,dt*5.5);
-      boatStability=Math.min(100,boatStability+8*dt-Math.max(0,Math.abs(boatTilt)-.38)*48*dt);
       if(up&&!down)boatSpeed=Math.min(30,boatSpeed+38*dt);
       else if(down&&!up)boatSpeed=Math.max(-20,boatSpeed-32*dt);
       else boatSpeed*=Math.pow(.58,dt);
+      const steer=Number(!!right)-Number(!!left);
+      const disturbance=wave*(.12+Math.abs(boatSpeed)*.009)*waveStrength;
+      boatRollSpeed+=(disturbance+boatRoll*.65+steer*1.25-boatRollSpeed*1.15)*dt;
+      boatRoll+=boatRollSpeed*dt;
+      boatRoll=Math.max(-1.7,Math.min(1.7,boatRoll));
+      boatTilt=boatRoll;
+      boatStability=Math.max(0,100-Math.abs(boatRoll)/1.25*100);
       boatDistance=Math.max(0,Math.min(900,boatDistance+boatSpeed*dt));
-      if(boatDistance>640){
-        const tentacleActive=Math.sin(now*.004+boatDistance*.025)>.42;
-        const tentacleLane=300+Math.sin(now*.0021)*75;
-        if(tentacleActive&&Math.abs(player.y-tentacleLane)<56)boatStability-=28*dt;
+      if(boatDistance>640 && Math.sin(now*.004+boatDistance*.025)>.42 && Math.abs(player.y-(300+Math.sin(now*.0021)*75))<56){
+        boatRollSpeed+=Math.sin(now*.0021)*.9*dt;
       }
-      if(boatStability<=0){tone(72,.3,"sawtooth");resetPlayer(false);boatSpeed=0;return;}
-      if(boatDistance>=900){boatDistance=900;boatSpeed=0;boatPickupStartedAt=now;updateHud();return;}
+      if(Math.abs(boatRoll)>=1.25){boatCapsizeAt=now;tone(72,.3,"sawtooth");}
+      else if(boatDistance>=900){boatDistance=900;boatSpeed=0;boatPickupStartedAt=now;}
       updateHud();return;
     }
     if(batStartHanging){player.x=batHangX;player.y=batHangY;player.vx=0;player.vy=0;player.ceilingClimbing=true;return;}
@@ -1238,7 +1279,7 @@
     } else {
       const diagonalVine=(level.diagonalVines||[]).find(v=>touchesDiagonalVine(player,v));
       const onVine = level.vines.some(v => intersects(player, {x:v[0]-8, y:v[1]-8, w:v[2]+16, h:v[3]+16})) || Boolean(diagonalVine);
-      const onWall = player.x <= 5 || player.x + player.w >= W - 5;
+      const onWall = false; // Screen edges are boundaries, never climbable surfaces.
       const canClimbVertically=["chameleon","crested","newt","boa"].includes(selectedCharacter);
       const climbingCeiling=player.ceilingClimbing&&player.ceilingVine&&canClimbVertically;
       if(climbingCeiling){
@@ -1605,47 +1646,7 @@
       const dusk=ctx.createLinearGradient(0,55,0,500);dusk.addColorStop(0,"#343254");dusk.addColorStop(1,"#da8e83");ctx.fillStyle=dusk;ctx.fillRect(0,55,W,445);
       ctx.fillStyle="#303449";for(let x=0;x<760;x+=75){const h=90+(x%140);ctx.fillRect(x,500-h,62,h);ctx.fillStyle="#ffc77a";for(let y=500-h+15;y<480;y+=22)for(let wx=x+9;wx<x+55;wx+=17)ctx.fillRect(wx,y,6,8);ctx.fillStyle="#2f414b";}
       ctx.fillStyle="#285366";ctx.fillRect(0,470,W,30);ctx.strokeStyle="#8f7254";ctx.lineWidth=8;for(let x=20;x<W;x+=90){ctx.beginPath();ctx.moveTo(x,430);ctx.lineTo(x,500);ctx.stroke();}
-      // Jane: longer, more balanced proportions and a soft 90s shoulder flip.
-      ctx.save();ctx.translate(846,392);
-      // Relaxed black outfit, with a small weight shift and longer legs.
-      ctx.fillStyle="#09090b";
-      ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(-8,41);ctx.lineTo(-1,42);ctx.lineTo(-4,71);ctx.lineTo(-12,71);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(2,42);ctx.lineTo(9,41);ctx.lineTo(14,68);ctx.quadraticCurveTo(11,73,5,71);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#050506";roundedRect(-15,69,14,7,3);ctx.fill();roundedRect(5,68,15,7,3);ctx.fill();
-      // One hand rests at her hip; the other hangs loosely instead of both arms being rigid.
-      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
-      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
-      // One thin, loose shape lies flat at the shoulders and flips outward at its ends.
-      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(0,-17);
-      ctx.bezierCurveTo(8,-18,13,-11,13,-2);ctx.lineTo(13,11);
-      ctx.bezierCurveTo(13,14,16,15,18,13);ctx.bezierCurveTo(18,17,15,19,11,17);
-      ctx.bezierCurveTo(8,19,4,19,0,17);ctx.bezierCurveTo(-4,19,-8,19,-11,17);
-      ctx.bezierCurveTo(-15,19,-18,17,-18,13);ctx.bezierCurveTo(-16,15,-13,14,-13,11);
-      ctx.lineTo(-13,-2);ctx.bezierCurveTo(-13,-11,-8,-18,0,-17);ctx.closePath();ctx.fill();
-      // The shirt front sits above the loose hair ends at the shoulders.
-      ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);
-      ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
-      // Sleeves and hands sit in front of the shirt so they remain visible.
-      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
-      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
-      // Skin-tone neck overlays the back hair and meets the jacket below the face.
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,15);
-      ctx.quadraticCurveTo(0,18,4,15);ctx.lineTo(4,8);ctx.closePath();ctx.fill();
-      // Face sits in front of the hair; the crown stays smooth with a clear center part.
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,10.5,12,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-2,-17);
-      ctx.quadraticCurveTo(-1,-17,0,-15);ctx.quadraticCurveTo(1,-17,2,-17);
-      ctx.quadraticCurveTo(14,-16,10,-3);ctx.quadraticCurveTo(5,-8,0,-8);
-      ctx.quadraticCurveTo(-5,-8,-10,-3);ctx.closePath();ctx.fill();
-      ctx.strokeStyle="#684328";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(0,-9);ctx.stroke();
-      ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-4.5,0,1.5,0,Math.PI*2);ctx.arc(4.5,0,1.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.fillText("JANE",0,-25);
-      ctx.restore();
+      drawJaneWalker(846,500,1,0,1);
     } else if(level.decor==="boatEscape"){
       const sea=ctx.createLinearGradient(0,55,0,500);sea.addColorStop(0,"#7fc0d7");sea.addColorStop(.55,"#3e819d");sea.addColorStop(1,"#16485f");ctx.fillStyle=sea;ctx.fillRect(0,55,W,445);
       const t=performance.now(),scroll=boatDistance*2.8;
@@ -2981,46 +2982,11 @@
     ctx.fillStyle="rgba(233,237,228,.66)";ctx.font="700 12px system-ui";ctx.textAlign="left";ctx.fillText("FOX MOVEMENT LAB  ·  A / D OR ← →   SPACE TO JUMP   HOLD I TO INVESTIGATE",22,30);
   }
 
-  function drawJaneWalker(x,y,scale=1,phase=0,isS=false){
-    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-    const step=Math.sin(phase)*5,skin="#c68f6d",hair=isS?"#9b704c":"#3b241c";
-    ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,-66);ctx.quadraticCurveTo(0,-70,11,-66);ctx.lineTo(12,-37);ctx.quadraticCurveTo(6,-32,-1,-33);ctx.lineTo(-10,-34);ctx.closePath();ctx.fill();
-    ctx.strokeStyle="#09090b";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,-60);ctx.lineTo(-14,-47+step*.35);ctx.lineTo(-11,-37);ctx.moveTo(8,-60);ctx.lineTo(14,-48-step*.35);ctx.lineTo(12,-37);ctx.stroke();
-    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-11,-36,3,0,Math.PI*2);ctx.arc(12,-36,3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(-1,-34);ctx.lineTo(-3+step,-8);ctx.lineTo(-12+step,-8);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(2,-34);ctx.lineTo(9,-34);ctx.lineTo(14-step,-8);ctx.lineTo(5-step,-8);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#050506";roundedRect(-15+step,-8,14,6,3);ctx.fill();roundedRect(5-step,-8,15,6,3);ctx.fill();
-    ctx.fillStyle=skin;ctx.fillRect(-4,-77,8,12);ctx.beginPath();ctx.ellipse(0,-88,10.5,12,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=hair;
-    if(isS){ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-13,-106,1,-108);ctx.quadraticCurveTo(14,-107,11,-91);ctx.lineTo(12,-53);ctx.quadraticCurveTo(6,-49,4,-56);ctx.lineTo(4,-87);ctx.quadraticCurveTo(-4,-94,-12,-88);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(5,-104);ctx.quadraticCurveTo(-3,-113,-10,-102);ctx.quadraticCurveTo(-3,-104,3,-97);ctx.closePath();ctx.fill();}
-    else {ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-14,-106,-2,-106);ctx.quadraticCurveTo(13,-108,10,-90);ctx.quadraticCurveTo(4,-95,0,-96);ctx.quadraticCurveTo(-6,-96,-10,-91);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(10,-87);ctx.quadraticCurveTo(13,-73,17,-66);ctx.quadraticCurveTo(10,-65,8,-72);ctx.closePath();ctx.fill();}
-    ctx.fillStyle=isS?"#437cb7":"#684328";ctx.beginPath();ctx.arc(-4.5,-88,1.5,0,Math.PI*2);ctx.arc(4.5,-88,1.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#fff";ctx.font="900 9px system-ui";ctx.textAlign="center";ctx.fillText(isS?"S":"JANE",0,-116);ctx.restore();
+  function drawJaneWalker(x,y,scale=1,phase=0,facing=1){
+    TankArt.jane(ctx,x,y,scale,phase,facing);
   }
   function drawPurpleDragon(x,y,scale=1,flap=0,facing=1){
-    ctx.save();ctx.translate(x,y);ctx.scale(facing*scale*.72,scale*.72);ctx.translate(-150,-95);
-    ctx.lineJoin="round";ctx.lineCap="round";
-    const paint=(path,fill,stroke="#30204b",width=2.2)=>{const p=new Path2D(path);if(fill){ctx.fillStyle=fill;ctx.fill(p);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p);}};
-    const body=ctx.createLinearGradient(130,47,165,130);body.addColorStop(0,"#d58bff");body.addColorStop(.55,"#9950db");body.addColorStop(1,"#54249d");
-    ctx.save();ctx.translate(115,99);ctx.rotate(flap*.10);ctx.translate(-115,-99);
-    paint("M130 87 Q100 100 74 112 Q47 125 22 96 Q32 138 73 134 Q106 132 142 108Z","#9950db");
-    paint("M22 96 L17 83 35 94 36 106Z","#ffc64e");ctx.restore();
-    ctx.save();ctx.translate(161,96);ctx.rotate(flap*.30);ctx.translate(-161,-96);
-    paint("M161 96 Q149 48 87 21 Q104 53 75 72 Q101 68 114 88 Q135 79 161 96Z","#eea33e");
-    paint("M161 96 Q142 52 87 21 M161 96 Q119 55 75 72 M161 96 Q135 68 114 88",null,"#74429c",3.5);ctx.restore();
-    paint("M107 104 Q107 78 143 78 Q168 75 185 63 L207 76 Q201 97 176 111 Q151 131 118 119Z",body);
-    paint("M135 115 Q161 114 184 91 Q181 109 157 118Z","#ffc64e","#70449b",1);
-    paint("M115 111 Q104 126 112 134 L129 133 135 127 124 124 134 113","#9950db");
-    paint("M169 96 Q162 113 172 122 L187 120 190 115 179 114 183 98","#9950db");
-    paint("M173 68 L166 51 181 59 183 47 195 58Z","#ffc64e");
-    paint("M187 64 Q185 48 206 47 Q225 46 232 61 L253 66 Q264 71 254 83 Q241 94 215 86 Q194 88 187 74Z",body);
-    paint("M197 54 Q177 42 181 29 Q195 38 205 49 M213 49 Q209 35 216 27 L226 51","#ffc64e");
-    const oval=(x,y,rx,ry,c)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();};
-    oval(214,62,8,10,"#fff0bd");oval(217,62,3.5,7,"#29213d");oval(219,58,2,2,"white");oval(247,70,2.5,2.5,"#412246");
-    paint("M227 80 Q242 85 253 78",null);
-    paint("M135 81 L128 66 144 75 145 62 159 77 164 68 176 76Z","#ffc64e");
-    paint("M119 94 q5 -6 10 0 q5 -6 10 0 M134 102 q5 -6 10 0",null,"#d58bff",1.6);
-    ctx.restore();
+    TankArt.dragon(ctx,x,y,scale,flap,facing);
   }
   function drawKraken(now){
     const rise=Math.max(0,Math.min(1,(boatDistance-610)/170));if(!rise)return;ctx.save();ctx.globalAlpha=rise;
@@ -3033,11 +2999,20 @@
     for(let i=0;i<140;i++){const x=((i*137-shift*(.45+(i%4)*.12))%1040+1040)%1040-40,y=(i*83)%500,r=i%11===0?2:1;ctx.fillStyle=i%7===0?"#f2cf83":"rgba(220,232,255,.8)";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
     const planetX=790-shift*.2;ctx.fillStyle="#a85c87";ctx.beginPath();ctx.arc(planetX,190,92,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9a47d";ctx.beginPath();ctx.arc(planetX-22,166,18,0,Math.PI*2);ctx.arc(planetX+35,215,24,0,Math.PI*2);ctx.fill();
     for(let i=0;i<6;i++){const x=((390+i*270-shift*.8)%1600+1600)%1600-320,y=100+(i*79)%330;ctx.fillStyle="rgba(179,187,214,.82)";ctx.beginPath();ctx.arc(x,y,18+(i%3)*9,0,Math.PI*2);ctx.arc(x+17,y-7,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#55556e";ctx.beginPath();ctx.arc(x-5,y+8,5,0,Math.PI*2);ctx.arc(x+14,y-4,4,0,Math.PI*2);ctx.fill();}
-    const asteroidXs=[260,500,740,980,1220];
-    for(let i=0;i<asteroidXs.length;i++){const x=270+asteroidXs[i]-shift,y=110+(i*73)%290;if(x>-70&&x<W+70){ctx.fillStyle="#77798f";ctx.beginPath();ctx.arc(x,y,24+(i%3)*7,0,Math.PI*2);ctx.arc(x-13,y+10,12,0,Math.PI*2);ctx.arc(x+11,y-13,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#aaa9b7";ctx.beginPath();ctx.arc(x-8,y-8,4,0,Math.PI*2);ctx.arc(x+13,y+7,3,0,Math.PI*2);ctx.fill();}}
-    drawPurpleDragon(270,player.y+12,1.28,Math.sin(now*.016),1);drawJaneWalker(200,player.y+48,.48,now*.012,false);
-    ctx.save();ctx.translate(120,player.y+17);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,12,22,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292a2e";ctx.beginPath();ctx.ellipse(13,5,13,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9e2d6";ctx.beginPath();ctx.arc(10,3,2.5,0,Math.PI*2);ctx.arc(17,3,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
-    ctx.fillStyle="#f5eedc";ctx.font="800 13px system-ui";ctx.textAlign="left";ctx.fillText("SPACE FLIGHT · STEER UP AND DOWN",24,34);ctx.fillText("DISTANCE "+Math.floor(shift/15)+"%",24,56);
+    for(const h of flightHazards){
+      const x=270+h.distance-shift,y=h.y,r=h.radius;
+      if(x<-80||x>W+80)continue;
+      ctx.save();ctx.shadowColor="#ff394f";ctx.shadowBlur=15+Math.sin(now*.005+h.seed)*5;
+      ctx.strokeStyle="rgba(255,65,80,.85)";ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x,y,r+5+Math.sin(now*.005)*2,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
+      ctx.fillStyle="#77798f";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#aaa9b7";ctx.beginPath();ctx.arc(x-r*.3,y-r*.25,r*.17,0,Math.PI*2);ctx.arc(x+r*.35,y+r*.2,r*.12,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+    ctx.save();ctx.translate(flightX,player.y+12);ctx.rotate(flightBank);ctx.translate(-flightX,-player.y-12);
+    drawPurpleDragon(flightX,player.y+12,1.28,Math.sin(now*.016),1);
+    ctx.restore();
+    if(now<flightDamageFlash){ctx.fillStyle="rgba(255,50,70,.18)";ctx.fillRect(0,0,W,H);}
+    ctx.fillStyle="#f5eedc";ctx.font="800 13px system-ui";ctx.textAlign="left";ctx.fillText("SPACE FLIGHT · WASD / ARROWS",24,34);ctx.fillText("DISTANCE "+Math.floor(shift/FLIGHT_LENGTH*100)+"% · LIVES "+lives,24,56);
   }
   function drawNewWorldWalkScene(now){
     const d=worldWalkDistance,scene=Math.min(2,Math.floor(d/600));const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,["#16233d","#392d58","#14283e"][scene]);sky.addColorStop(1,["#4c5361","#6f5473","#394d3b"][scene]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -3046,62 +3021,30 @@
     if(scene===1){for(let i=0;i<9;i++){const x=((i*147-d*.72)%1100+1100)%1100-60;ctx.fillStyle="#3c6248";ctx.beginPath();ctx.ellipse(x,410,46,13,-.45,0,Math.PI*2);ctx.ellipse(x+22,390,44,12,.5,0,Math.PI*2);ctx.fill();}}
     if(scene===2){for(let i=0;i<3;i++){const x=((650+i*310-d*.32)%1400+1400)%1400-180,bob=Math.sin(now*.001+i)*3;ctx.fillStyle="#252b2e";ctx.beginPath();ctx.ellipse(x,330+bob,43,18,0,0,Math.PI*2);ctx.ellipse(x+34,315+bob,17,18,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#252b2e";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x-25,339+bob);ctx.lineTo(x-31,385);ctx.moveTo(x+18,342+bob);ctx.lineTo(x+22,384);ctx.stroke();ctx.fillStyle="#d8c877";ctx.beginPath();ctx.arc(x+41,309+bob,2,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle="#443844";ctx.fillRect(0,442,W,98);ctx.fillStyle="#82906e";ctx.fillRect(0,442,W,7);for(let i=0;i<22;i++){const x=((i*63-d)%1000+1000)%1000;ctx.fillStyle=i%2?"#b5a36c":"#6b7e4d";ctx.beginPath();ctx.ellipse(x,448+(i%3)*8,4,2,0,0,Math.PI*2);ctx.fill();}
-    const moving=keys.ArrowRight||keys.KeyD?1:keys.ArrowLeft||keys.KeyA?-1:0;drawJaneWalker(280,443,.78,now*.013*moving,false);if(d>=320)drawJaneWalker(280+Math.min(140,(d-320)*.32),443,.73,now*.013*moving-.8,true);
+    drawJaneWalker(280,443,.85,walkPhase,player.facing);
+    if(d>=320){
+      // A neutral glimmer marks S's meeting point until the design is chosen.
+      const sx=280+spiritX,sy=398+Math.sin(now*.003)*8;
+      const glow=ctx.createRadialGradient(sx,sy,2,sx,sy,30);
+      glow.addColorStop(0,"#caffdf");glow.addColorStop(1,"rgba(110,255,211,0)");
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,sy,30,0,Math.PI*2);ctx.fill();
+    }
     ctx.fillStyle="rgba(9,12,24,.68)";roundedRect(20,22,340,38,10);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="left";ctx.fillText(scene===0?"THE GLOWING GROVE":scene===1?"THE FERN SEA":"THE OLD HUNTING GROUNDS",34,46);
-    if(d>=320){ctx.fillStyle="#f2edf3";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("S catches up and falls into step beside Jane.",480,84);}
+    if(d>=320){ctx.fillStyle="#f2edf3";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("A light stirs nearby. Jane can explore at her own pace.",480,84);}
   }
 
   function drawBoatEscape(now){
     ctx.fillStyle="rgba(13,25,38,.78)";roundedRect(250,66,460,30,10);ctx.fill();
     ctx.fillStyle="#fff";ctx.font="800 12px system-ui";ctx.textAlign="center";
-    ctx.fillText("W / ↑ FORWARD     S / ↓ REVERSE     ← / → STEER",480,86);
-    ctx.save();ctx.translate(player.x+80,player.y+55);ctx.rotate(boatTilt);
+    ctx.fillText("SPACE / W / ↑ FORWARD · S / ↓ REVERSE · A / D STEER",480,86);
+    const cap=boatCapsizeAt?Math.min(1,(now-boatCapsizeAt)/900):0;
+    ctx.save();ctx.translate(player.x+80,player.y+55);ctx.rotate(boatTilt+Math.sign(boatTilt||1)*cap*Math.PI);
     // Arcade boat hull.
     ctx.fillStyle="#8a3f2d";ctx.beginPath();ctx.moveTo(-82,10);ctx.lineTo(88,10);ctx.lineTo(58,48);ctx.lineTo(-58,48);ctx.closePath();ctx.fill();ctx.strokeStyle="#f0dfbd";ctx.lineWidth=4;ctx.stroke();
     ctx.fillStyle="#e8e1d2";roundedRect(-38,-14,78,27,5);ctx.fill();ctx.fillStyle="#26343a";ctx.fillRect(-24,-9,20,13);ctx.fillRect(7,-9,20,13);
     // Deck platform sits at Jane's feet so her full silhouette stays visible.
     ctx.fillStyle="#b9864d";ctx.fillRect(-66,7,132,5);ctx.fillStyle="#e0b775";ctx.fillRect(-66,7,132,2);
-    // Jane is the same sprite from Great Cheese Getaway.
-    ctx.save();ctx.translate(-22,-71);
-      // Relaxed black outfit, with a small weight shift and longer legs.
-      ctx.fillStyle="#09090b";
-      ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(-8,41);ctx.lineTo(-1,42);ctx.lineTo(-4,71);ctx.lineTo(-12,71);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(2,42);ctx.lineTo(9,41);ctx.lineTo(14,68);ctx.quadraticCurveTo(11,73,5,71);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#050506";roundedRect(-15,69,14,7,3);ctx.fill();roundedRect(5,68,15,7,3);ctx.fill();
-      // One hand rests at her hip; the other hangs loosely instead of both arms being rigid.
-      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
-      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
-      // One thin, loose shape lies flat at the shoulders and flips outward at its ends.
-      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(0,-17);
-      ctx.bezierCurveTo(8,-18,13,-11,13,-2);ctx.lineTo(13,11);
-      ctx.bezierCurveTo(13,14,16,15,18,13);ctx.bezierCurveTo(18,17,15,19,11,17);
-      ctx.bezierCurveTo(8,19,4,19,0,17);ctx.bezierCurveTo(-4,19,-8,19,-11,17);
-      ctx.bezierCurveTo(-15,19,-18,17,-18,13);ctx.bezierCurveTo(-16,15,-13,14,-13,11);
-      ctx.lineTo(-13,-2);ctx.bezierCurveTo(-13,-11,-8,-18,0,-17);ctx.closePath();ctx.fill();
-      // The shirt front sits above the loose hair ends at the shoulders.
-      ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,5,11,9);
-      ctx.lineTo(12,39);ctx.quadraticCurveTo(6,45,-1,44);ctx.lineTo(-10,43);ctx.closePath();ctx.fill();
-      // Sleeves and hands sit in front of the shirt so they remain visible.
-      ctx.strokeStyle="#09090b";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
-      ctx.beginPath();ctx.moveTo(-9,14);ctx.lineTo(-15,21);ctx.lineTo(-11,28);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(9,14);ctx.lineTo(14,21);ctx.lineTo(12,30);ctx.stroke();
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.arc(-10,29,2.8,0,Math.PI*2);ctx.arc(12,31,2.8,0,Math.PI*2);ctx.fill();
-      // Skin-tone neck overlays the back hair and meets the jacket below the face.
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-4,15);
-      ctx.quadraticCurveTo(0,18,4,15);ctx.lineTo(4,8);ctx.closePath();ctx.fill();
-      // Face sits in front of the hair; the crown stays smooth with a clear center part.
-      ctx.fillStyle="#c68f6d";ctx.beginPath();ctx.ellipse(0,0,10.5,12,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#3b241c";ctx.beginPath();ctx.moveTo(-10,-3);ctx.quadraticCurveTo(-14,-16,-2,-17);
-      ctx.quadraticCurveTo(-1,-17,0,-15);ctx.quadraticCurveTo(1,-17,2,-17);
-      ctx.quadraticCurveTo(14,-16,10,-3);ctx.quadraticCurveTo(5,-8,0,-8);
-      ctx.quadraticCurveTo(-5,-8,-10,-3);ctx.closePath();ctx.fill();
-      ctx.strokeStyle="#684328";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(0,-9);ctx.stroke();
-      ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-4.5,0,1.5,0,Math.PI*2);ctx.arc(4.5,0,1.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.fillText("JANE",0,-25);
-    ctx.restore();
+    drawJaneWalker(-22,8,.85,0,1);
     // Tiny Trash Tank and the evidence pile remain aboard.
     ctx.save();ctx.translate(26,-20+Math.sin(now*.018)*2);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,8,18,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#25282a";ctx.beginPath();ctx.ellipse(12,2,11,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d4d0c5";ctx.beginPath();ctx.arc(10,0,2.5,0,Math.PI*2);ctx.arc(16,0,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.fillStyle="#efce55";for(const [x,y,r] of [[48,-1,12],[64,5,10],[55,13,13],[73,15,9]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9c7623";ctx.beginPath();ctx.arc(x+3,y-2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#efce55";}
@@ -3111,13 +3054,6 @@
       const p=Math.max(0,Math.min(1,(performance.now()-boatPickupStartedAt)/2800));
       const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;
       drawPurpleDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1);
-      if(p>.62){
-        ctx.strokeStyle="#aa3e2d";ctx.lineWidth=5;ctx.beginPath();
-        ctx.moveTo(dragonX-12,dragonY+18);ctx.lineTo(dragonX-6,dragonY+55);
-        ctx.moveTo(dragonX+2,dragonY+17);ctx.lineTo(dragonX+12,dragonY+51);ctx.stroke();
-        drawJaneWalker(dragonX-5,dragonY+70,.38,now*.01,false);
-        ctx.save();ctx.translate(dragonX-54,dragonY+45);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,9,16,11,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#292a2e";ctx.beginPath();ctx.ellipse(12,3,10,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
-      }
     }
   }
 
@@ -3150,6 +3086,7 @@
   }
 
   window.addEventListener("keydown", event => {
+    if(event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)))return;
     const shiftHeld=event.shiftKey||keys.ShiftLeft||keys.ShiftRight||event.code==="ShiftLeft"||event.code==="ShiftRight";
     const keyName=event.key?.toLowerCase();
     if((shiftHeld&&(event.code==="KeyU"||keyName==="u"))||((event.code==="ShiftLeft"||event.code==="ShiftRight")&&keys.KeyU)){
@@ -3157,16 +3094,16 @@
       if(!devDoorsUnlocked){devDoorsUnlocked=true;levelLabel.textContent+=" · EXITS UNLOCKED";updateHud();tone(660,.12,"triangle");}
       return;
     }
-    if(event.code==="KeyL"){
+    if(event.code==="KeyL" && event.shiftKey){
       event.preventDefault();
       if(!event.repeat&&state!=="level-select")showLevelSelect(state==="playing",true);
       return;
     }
-    if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(event.code)) event.preventDefault();
-    if (!keys[event.code] && (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") && levels[levelIndex]?.decor!=="boatEscape") jump();
-    if (!keys[event.code] && event.code === "KeyE") useAbility();
-    if (!keys[event.code] && event.code === "KeyR") useSecondaryAbility();
-    if (!keys[event.code] && event.code === "KeyX") toggleRaccoonSit();
+    if (state==="playing" && ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(event.code)) event.preventDefault();
+    if (state==="playing" && !["boatEscape","dragonFlight","newWorldWalk"].includes(levels[levelIndex]?.decor) && !keys[event.code] && (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW")) jump();
+    if (state==="playing" && !keys[event.code] && event.code === "KeyE") useAbility();
+    if (state==="playing" && !keys[event.code] && event.code === "KeyR") useSecondaryAbility();
+    if (state==="playing" && !keys[event.code] && event.code === "KeyX") toggleRaccoonSit();
     keys[event.code] = true;
   });
   window.addEventListener("keyup", event => keys[event.code] = false);

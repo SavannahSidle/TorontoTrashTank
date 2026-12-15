@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Toronto Trash Tank · Visual prototypes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#10131f;color:#f5efff;font:16px system-ui}main{max-width:1100px;margin:auto}h1,h2{margin:8px 0}p{color:#c1bcd2}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:#212033;border:1px solid #55466d;border-radius:16px;overflow:hidden}.card canvas{width:100%;display:block}.info{padding:14px}button{background:#392b53;border:1px solid #8973b7;color:white;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#c8a3ff;color:#20152d}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}small{color:#b9b2ce}
+</style></head><body><main><h1>Dragon riders</h1><p>Jane and the Trash Tank sit on the spine. The near wing sweeps below them.</p>
+<div class="grid" id="poses"></div><div class="tools"><button id="animate" aria-pressed="true">Pause motion</button></div>
+<h2>Meet S</h2><p>Three possible magical companions. Preview each entrance and choose a favourite.</p>
+<div class="grid" id="spirits"></div><p id="choice" aria-live="polite"></p><small>Concept previews only. S’s design is awaiting your choice.</small>
+</main><script src="art.js"></script><script>
+const poses=document.querySelector('#poses'), spirits=document.querySelector('#spirits');
+function card(parent,title,w,h,extra=''){
+ const el=document.createElement('section');el.className='card';el.innerHTML='<canvas width="'+w+'" height="'+h+'"></canvas><div class="info"><strong>'+title+'</strong>'+extra+'</div>';parent.append(el);return el;
+}
+const dragonCards=['Side view','Wing upstroke','Wing downstroke'].map(n=>card(poses,n,360,250));
+const spiritCards=['A · Grove sprite','B · Floating wisp','C · Luminous sentinel'].map((n,i)=>{
+ const el=card(spirits,n,360,210,'<div class="tools"><button class="replay">Replay entrance</button><button class="pick">Choose '+String.fromCharCode(65+i)+'</button></div>');
+ el.querySelector('.replay').onclick=()=>{starts[i]=performance.now()};el.querySelector('.pick').onclick=()=>{document.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed','false'));el.querySelector('.pick').setAttribute('aria-pressed','true');document.querySelector('#choice').textContent='Selected '+n};return el;
+});
+let running=true,clock=0,last=0;const starts=[0,0,0];
+document.querySelector('#animate').onclick=function(){running=!running;this.textContent=running?'Pause motion':'Play motion';this.setAttribute('aria-pressed',String(running))};
+function bg(c,w,h){let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#302647');g.addColorStop(1,'#151727');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#c5acd8';for(let i=0;i<23;i++){c.beginPath();c.arc((i*71+17)%w,(i*43+9)%h,1.2,0,7);c.fill()}}
+function jane(c,x,y){c.save();c.translate(x,y);TankArt.path(c,'M-10 -42 L9 -42 L12 -23 L8 -3 L2 -3 L0 -21 L-4 -3 L-11 -3 L-8 -25Z','#171722');TankArt.oval(c,0,-51,9,11,'#c68f6d');TankArt.path(c,'M-9 -53 Q-9 -67 2 -64 Q13 -62 10 -50 L10 -40 Q13 -37 16 -40 Q14 -33 7 -38 L-7 -38 Q-14 -34 -16 -40 Q-11 -38 -10 -43Z','#3b241c');c.restore()}
+function frame(t){if(!last)last=t;if(running)clock+=Math.min(50,t-last);last=t;
+ dragonCards.forEach((el,i)=>{const c=el.querySelector('canvas').getContext('2d');bg(c,360,250);c.save();c.translate(180,130+Math.sin(clock*.002)*3);c.scale(1.25,1.25);TankArt.dragon(c,0,0,1,i===0?0:i===1?-1:1);c.restore()});
+ spiritCards.forEach((el,i)=>{const c=el.querySelector('canvas').getContext('2d');bg(c,360,210);c.fillStyle='#485b4c';c.fillRect(0,171,360,39);jane(c,115,170);const p=Math.min(1,(t-starts[i])/2200);TankArt.spirit(c,330-125*(p*p*(3-2*p)),165,i,clock,1.35);});
+ requestAnimationFrame(frame)
+}requestAnimationFrame(frame);
+</script></body></html>
