@@ -3,10 +3,13 @@ window.TankArt=(()=>{
   const path=(c,d,fill,stroke=null,w=2)=>{const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p);}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p);}};
   const oval=(c,x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();};
   function nearWing(c,flap){
-    c.save();c.translate(173,96);c.rotate(-.12+flap*.42);c.translate(-173,-96);
-    path(c,"M173 96 Q150 99 126 123 Q108 144 87 153 Q111 148 123 164 Q135 146 150 148 Q161 126 177 110Z","#eaa33e","#61358c",2.6);
-    path(c,"M173 96 Q145 119 123 164 M173 96 Q139 115 87 153 M173 96 Q161 120 150 148",null,"#a56845",3);
-    c.restore();
+    // A short, readable flap keeps the wing clear of the riders.
+    const tip=139+flap*10, edge=149+flap*8;
+    path(c,"M176 94 Q153 94 136 110 Q116 129 94 "+tip+
+      " Q113 "+(tip-3)+" 125 "+edge+" Q136 132 150 134 Q159 117 177 106Z",
+      "#e9a341","#59377e",2.2);
+    path(c,"M175 96 Q143 110 125 "+edge+" M175 96 Q143 110 94 "+tip+
+      " M175 96 Q162 110 150 134",null,"#ad6940",1.8);
   }
   function riders(c,flap){
     // Seat line follows the upper spine; the near leg drapes over the flank.
@@ -65,26 +68,25 @@ window.TankArt=(()=>{
   function dragon(ctx,x,y,scale=1,flap=0,facing=1,withRiders=true){
     ctx.save();ctx.translate(x,y);ctx.scale(facing*scale*.72,scale*.72);ctx.translate(-150,-95);
     ctx.lineJoin="round";ctx.lineCap="round";
-    const paint=(path,fill,stroke="#30204b",width=2.2)=>{const p=new Path2D(path);if(fill){ctx.fillStyle=fill;ctx.fill(p);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p);}};
-    const body=ctx.createLinearGradient(130,47,165,130);body.addColorStop(0,"#d58bff");body.addColorStop(.55,"#9950db");body.addColorStop(1,"#54249d");
-    ctx.save();ctx.translate(115,99);ctx.rotate(flap*.10);ctx.translate(-115,-99);
-    paint("M130 87 Q100 100 74 112 Q47 125 22 96 Q32 138 73 134 Q106 132 142 108Z","#9950db");
-    paint("M22 96 L17 83 35 94 36 106Z","#ffc64e");ctx.restore();
-    ctx.save();ctx.translate(161,96);ctx.rotate(flap*.30);ctx.translate(-161,-96);
-    paint("M161 96 Q149 48 87 21 Q104 53 75 72 Q101 68 114 88 Q135 79 161 96Z","#eea33e");
-    paint("M161 96 Q142 52 87 21 M161 96 Q119 55 75 72 M161 96 Q135 68 114 88",null,"#74429c",3.5);ctx.restore();
-    paint("M107 104 Q107 78 143 78 Q168 75 185 63 L207 76 Q201 97 176 111 Q151 131 118 119Z",body);
-    paint("M135 115 Q161 114 184 91 Q181 109 157 118Z","#ffc64e","#70449b",1);
-    paint("M115 111 Q104 126 112 134 L129 133 135 127 124 124 134 113","#9950db");
-    paint("M169 96 Q162 113 172 122 L187 120 190 115 179 114 183 98","#9950db");
-    paint("M173 68 L166 51 181 59 183 47 195 58Z","#ffc64e");
-    paint("M187 64 Q185 48 206 47 Q225 46 232 61 L253 66 Q264 71 254 83 Q241 94 215 86 Q194 88 187 74Z",body);
-    paint("M197 54 Q177 42 181 29 Q195 38 205 49 M213 49 Q209 35 216 27 L226 51","#ffc64e");
-    const oval=(x,y,rx,ry,c)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();};
-    oval(214,62,8,10,"#fff0bd");oval(217,62,3.5,7,"#29213d");oval(219,58,2,2,"white");oval(247,70,2.5,2.5,"#412246");
-    paint("M227 80 Q242 85 253 78",null);
-    paint("M135 81 L128 66 144 75 145 62 159 77 164 68 176 76Z","#ffc64e");
-    paint("M119 94 q5 -6 10 0 q5 -6 10 0 M134 102 q5 -6 10 0",null,"#d58bff",1.6);
+    const outline="#50316c", purple="#9950ce", light="#c885ef", gold="#ffc64e";
+    // Tail, far wing, body, then the near wing and riders.
+    path(ctx,"M132 89 Q102 95 82 112 Q53 135 24 104 Q37 140 74 136 Q111 132 142 111Z",purple,outline,2.2);
+    path(ctx,"M25 106 Q19 99 18 91 Q31 95 38 113Z",gold,outline,1.5);
+    const top=39-flap*10;
+    path(ctx,"M165 94 Q144 63 88 "+top+" Q101 62 76 78 Q99 74 113 91 Q133 81 165 101Z","#d98b39",outline,2.2);
+    path(ctx,"M163 94 Q138 64 88 "+top+" M163 94 Q128 69 76 78",null,"#ad6940",1.8);
+    path(ctx,"M107 103 Q107 82 139 79 Q163 77 181 62 Q194 57 207 70 L210 82 Q195 99 177 111 Q148 131 119 119Z",purple,outline,2.3);
+    path(ctx,"M124 92 Q148 81 170 83 Q152 89 138 99Z",light);
+    path(ctx,"M139 116 Q165 114 188 88 Q181 107 157 120Z","#f4b650");
+    path(ctx,"M117 109 Q106 119 112 132 Q120 138 134 128 L125 124 137 112Z",purple,outline,2);
+    path(ctx,"M170 96 Q165 109 172 121 L186 120 Q193 115 186 114 L179 113 184 98Z",purple,outline,2);
+    path(ctx,"M128 81 L125 70 140 77 143 65 157 77 164 69 177 75 170 83Z",gold,outline,1.4);
+    path(ctx,"M183 70 Q182 51 200 47 Q216 42 230 59 L247 64 Q262 66 258 78 Q254 91 232 90 L211 86 Q195 92 185 79Z",purple,outline,2.3);
+    path(ctx,"M190 58 Q197 48 214 51 Q201 52 195 63Z",light);
+    path(ctx,"M197 52 Q182 44 182 31 Q192 35 207 49Z M214 49 Q212 36 219 29 L227 53Z",gold,outline,1.5);
+    oval(ctx,216,63,7,9,"#ffe4a0");oval(ctx,218,63,3.2,6,"#30213e");oval(ctx,219,59,1.5,1.5,"#fff");
+    oval(ctx,248,71,2.4,2.4,outline);
+    path(ctx,"M231 80 Q242 85 253 79",null,outline,1.6);
     nearWing(ctx,flap);if(withRiders)riders(ctx,flap);
     ctx.restore();
   }

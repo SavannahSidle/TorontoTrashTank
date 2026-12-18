@@ -345,7 +345,7 @@
       intro:"The cheese haul has become legally significant. Cross the waterfront, reach Jane, and get the evidence onto her boat.",
       completeTitle:"Jane has enabled the crime.",completeText:"Raccoon, human, and an unreasonable quantity of cheese are aboard. Nobody asks sensible questions.",
       palette:["#292844","#c97b79","#665747","#ffad66"],start:[38,438],exit:[870,380,60,120],
-      platforms:[[0,500,790,40,"dock"],[930,500,30,40,"dock"],[55,445,150,22,"crate"],[230,390,145,22,"crate"],[405,330,145,22,"vanRoof"],[585,390,135,22,"crate"],/* Jane-side block removed */],
+      platforms:[[0,500,960,40,"dock"],[55,445,150,22,"crate"],[230,390,145,22,"crate"],[405,330,145,22,"vanRoof"],[585,390,135,22,"crate"],/* Jane-side block removed */],
       vines:[[205,330,18,160],[720,270,18,180]],insects:[[115,410],[295,355],[475,295],[650,355],[800,265],[865,420]],
       hazards:[{x:250,y:448,w:65,h:52,type:"frenchie",axis:"x",min:205,max:430,speed:110},{x:500,y:430,w:70,h:70,type:"grab",axis:"x",min:460,max:690,speed:145},{x:700,y:235,w:58,h:30,type:"bird",axis:"diagonal",minX:620,maxX:870,minY:190,maxY:370,speedX:90,speedY:65,chases:true}],
       decor:"cheeseGetaway",habitat:"raccoon"
@@ -1308,7 +1308,7 @@
     } else {
       const diagonalVine=(level.diagonalVines||[]).find(v=>touchesDiagonalVine(player,v));
       const onVine = level.vines.some(v => intersects(player, {x:v[0]-8, y:v[1]-8, w:v[2]+16, h:v[3]+16})) || Boolean(diagonalVine);
-      const onWall = false; // Screen edges are boundaries, never climbable surfaces.
+      const onWall = level.decor!=="cheeseGetaway" && (player.x<=5 || player.x+player.w>=W-5);
       const canClimbVertically=["chameleon","crested","newt","boa"].includes(selectedCharacter);
       const climbingCeiling=player.ceilingClimbing&&player.ceilingVine&&canClimbVertically;
       if(climbingCeiling){
@@ -2159,7 +2159,7 @@
           if(p[4]==="cloud"){ctx.fillStyle="rgba(255,255,255,.82)";ctx.beginPath();ctx.ellipse(p[0]+p[2]/2,p[1]+7,p[2]/2,p[3]/2,0,0,Math.PI*2);ctx.ellipse(p[0]+p[2]*.35,p[1]+1,p[2]*.22,p[3]*.72,0,0,Math.PI*2);ctx.fill();}
           else{ctx.fillStyle=p[4]==="towerRoof"?"#767f84":"#424e54";roundedRect(p[0],p[1],p[2],p[3],4);ctx.fill();ctx.fillStyle="#aeb7ba";ctx.fillRect(p[0]+5,p[1]+3,p[2]-10,4);}
         }else if(level.decor==="cheeseGetaway"){
-          if(p[4]==="pier"){ctx.fillStyle="#765238";roundedRect(p[0],p[1],p[2],p[3],4);ctx.fill();ctx.fillStyle="#b18a60";ctx.fillRect(p[0]+4,p[1]+2,p[2]-8,4);ctx.strokeStyle="#513929";ctx.lineWidth=2;ctx.stroke();}
+          if(p[4]==="pier"||p[4]==="dock"){ctx.fillStyle="#765238";roundedRect(p[0],p[1],p[2],p[3],4);ctx.fill();ctx.fillStyle="#b18a60";ctx.fillRect(p[0]+4,p[1]+2,p[2]-8,4);ctx.strokeStyle="#513929";ctx.lineWidth=2;ctx.stroke();}
           else{ctx.fillStyle=p[4]==="crate"?"#8b633d":p[4]==="vanRoof"?"#bbc3c4":"#765238";roundedRect(p[0],p[1],p[2],p[3],5);ctx.fill();ctx.strokeStyle="#d3b487";ctx.lineWidth=2;ctx.stroke();}
         }else{
           if(p[4]==="trash")ctx.fillStyle="#25292b";
@@ -3024,10 +3024,29 @@
     ctx.lineCap="round";ctx.lineWidth=17;ctx.strokeStyle="#563b6e";for(let i=0;i<5;i++){const start=baseX-42+i*20,peak=260+Math.sin(now*.003+i*1.4)*45;ctx.beginPath();ctx.moveTo(start,500);ctx.bezierCurveTo(start-25,435,baseX-80+i*35,peak+80,baseX-68+i*34,peak);ctx.stroke();}ctx.restore();
   }
   function drawDragonFlightScene(now){
-    const shift=dragonFlightDistance;ctx.fillStyle="#080b20";ctx.fillRect(0,0,W,H);
-    for(let i=0;i<140;i++){const x=((i*137-shift*(.45+(i%4)*.12))%1040+1040)%1040-40,y=(i*83)%500,r=i%11===0?2:1;ctx.fillStyle=i%7===0?"#f2cf83":"rgba(220,232,255,.8)";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-    const planetX=790-shift*.2;ctx.fillStyle="#a85c87";ctx.beginPath();ctx.arc(planetX,190,92,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9a47d";ctx.beginPath();ctx.arc(planetX-22,166,18,0,Math.PI*2);ctx.arc(planetX+35,215,24,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<6;i++){const x=((390+i*270-shift*.8)%1600+1600)%1600-320,y=100+(i*79)%330;ctx.fillStyle="rgba(179,187,214,.82)";ctx.beginPath();ctx.arc(x,y,18+(i%3)*9,0,Math.PI*2);ctx.arc(x+17,y-7,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#55556e";ctx.beginPath();ctx.arc(x-5,y+8,5,0,Math.PI*2);ctx.arc(x+14,y-4,4,0,Math.PI*2);ctx.fill();}
+    const shift=dragonFlightDistance;
+    // Flight stays in the sky above Toronto, then crosses into the new world.
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,"#547da6");sky.addColorStop(.62,"#a7c5d0");sky.addColorStop(1,"#efb39a");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    // Distant shoreline and city, moving more slowly than the dragon.
+    for(let i=-1;i<16;i++){
+      const step=75,scroll=shift*.09,x=i*step-scroll%step;
+      const seed=i+Math.floor(scroll/step),h=28+((seed*29%65)+65)%65;
+      ctx.fillStyle="#718b99";ctx.fillRect(x,500-h,58,h);
+      ctx.fillStyle="#91a4aa";ctx.fillRect(x+7,500-h-4,43,4);
+    }
+    ctx.fillStyle="#68818d";ctx.fillRect(0,500,W,40);
+    // Broad, flat cartoon clouds in two parallax layers.
+    for(let i=0;i<8;i++){
+      const x=((i*193-shift*(i%2?.28:.16))%1500+1500)%1500-180;
+      const y=82+(i*67)%335,sc=.75+(i%3)*.2;
+      ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+      ctx.fillStyle=i%2?"rgba(232,241,240,.72)":"rgba(207,225,231,.76)";
+      ctx.beginPath();ctx.ellipse(0,0,53,12,0,0,Math.PI*2);
+      ctx.ellipse(-19,-8,23,15,0,0,Math.PI*2);
+      ctx.ellipse(12,-12,27,19,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
     for(const h of flightHazards){
       const x=270+h.distance-shift,y=h.y,r=h.radius;
       if(x<-80||x>W+80)continue;
@@ -3038,7 +3057,8 @@
       ctx.fillStyle="#aaa9b7";ctx.beginPath();ctx.arc(x-r*.3,y-r*.25,r*.17,0,Math.PI*2);ctx.arc(x+r*.35,y+r*.2,r*.12,0,Math.PI*2);ctx.fill();ctx.restore();
     }
     ctx.save();ctx.translate(flightX,player.y+12);ctx.rotate(flightBank);ctx.translate(-flightX,-player.y-12);
-    drawPurpleDragon(flightX,player.y+12,1.28,Math.sin(now*.016),1);
+    const flap=Math.round(Math.sin(now*.006)*2)/2;
+    drawPurpleDragon(flightX,player.y+12+Math.sin(now*.006)*1.5,1.28,flap,1);
     ctx.restore();
     if(now<flightDamageFlash){ctx.fillStyle="rgba(255,50,70,.18)";ctx.fillRect(0,0,W,H);}
 
@@ -3084,11 +3104,18 @@
     if(boatPickupStartedAt){
       const p=Math.max(0,Math.min(1,(performance.now()-boatPickupStartedAt)/2800));
       const dragonX=1040-p*860,dragonY=28+Math.sin(p*Math.PI)*215;
-      drawPurpleDragon(dragonX,dragonY,1.15,Math.sin(now*.024),-1,p>.62);
+      drawPurpleDragon(dragonX,dragonY,1.15,Math.round(Math.sin(now*.006)*2)/2,-1,p>.62);
     }
   }
 
   function draw(time = 0) {
+    // The selection menu has its own stable backdrop. Never retain the last
+    // played level's scenery while choosing a different one.
+    if(state==="level-select"||state==="menu"||state==="character-select"){
+      drawBackdrop(levels[0]);
+      drawPlatforms(levels[0]);
+      return;
+    }
     const level = levels[levelIndex] || levels[0];
     if(selectedCharacter==="foxLab"&&level.decor==="foxMovementLab"){
       drawFoxLabArena();drawExperimentalFox(time);return;
