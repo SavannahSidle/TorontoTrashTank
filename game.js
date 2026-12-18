@@ -1675,7 +1675,7 @@
       const dusk=ctx.createLinearGradient(0,55,0,500);dusk.addColorStop(0,"#343254");dusk.addColorStop(1,"#da8e83");ctx.fillStyle=dusk;ctx.fillRect(0,55,W,445);
       ctx.fillStyle="#303449";for(let x=0;x<760;x+=75){const h=90+(x%140);ctx.fillRect(x,500-h,62,h);ctx.fillStyle="#ffc77a";for(let y=500-h+15;y<480;y+=22)for(let wx=x+9;wx<x+55;wx+=17)ctx.fillRect(wx,y,6,8);ctx.fillStyle="#2f414b";}
       ctx.fillStyle="#285366";ctx.fillRect(0,470,W,30);ctx.strokeStyle="#8f7254";ctx.lineWidth=8;for(let x=20;x<W;x+=90){ctx.beginPath();ctx.moveTo(x,430);ctx.lineTo(x,500);ctx.stroke();}
-      drawJaneWalker(846,500,1,0,1);
+      drawJaneWalker(846,500,1,0,false);
     } else if(level.decor==="boatEscape"){
       const sea=ctx.createLinearGradient(0,55,0,500);sea.addColorStop(0,"#7fc0d7");sea.addColorStop(.55,"#3e819d");sea.addColorStop(1,"#16485f");ctx.fillStyle=sea;ctx.fillRect(0,55,W,445);
       const t=performance.now(),scroll=boatDistance*2.8;
@@ -3011,8 +3011,21 @@
     ctx.fillStyle="rgba(233,237,228,.66)";ctx.font="700 12px system-ui";ctx.textAlign="left";ctx.fillText("FOX MOVEMENT LAB  ·  A / D OR ← →   SPACE TO JUMP   HOLD I TO INVESTIGATE",22,30);
   }
 
-  function drawJaneWalker(x,y,scale=1,phase=0,facing=1){
-    TankArt.jane(ctx,x,y,scale,phase,facing);
+  function drawJaneWalker(x,y,scale=1,phase=0,isS=false){
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    const step=Math.sin(phase)*5,skin="#c68f6d",hair=isS?"#9b704c":"#3b241c";
+    ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,-66);ctx.quadraticCurveTo(0,-70,11,-66);ctx.lineTo(12,-37);ctx.quadraticCurveTo(6,-32,-1,-33);ctx.lineTo(-10,-34);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#09090b";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,-60);ctx.lineTo(-14,-47+step*.35);ctx.lineTo(-11,-37);ctx.moveTo(8,-60);ctx.lineTo(14,-48-step*.35);ctx.lineTo(12,-37);ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-11,-36,3,0,Math.PI*2);ctx.arc(12,-36,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(-1,-34);ctx.lineTo(-3+step,-8);ctx.lineTo(-12+step,-8);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(2,-34);ctx.lineTo(9,-34);ctx.lineTo(14-step,-8);ctx.lineTo(5-step,-8);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#050506";roundedRect(-15+step,-8,14,6,3);ctx.fill();roundedRect(5-step,-8,15,6,3);ctx.fill();
+    ctx.fillStyle=skin;ctx.fillRect(-4,-77,8,12);ctx.beginPath();ctx.ellipse(0,-88,10.5,12,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=hair;
+    if(isS){ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-13,-106,1,-108);ctx.quadraticCurveTo(14,-107,11,-91);ctx.lineTo(12,-53);ctx.quadraticCurveTo(6,-49,4,-56);ctx.lineTo(4,-87);ctx.quadraticCurveTo(-4,-94,-12,-88);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(5,-104);ctx.quadraticCurveTo(-3,-113,-10,-102);ctx.quadraticCurveTo(-3,-104,3,-97);ctx.closePath();ctx.fill();}
+    else {ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-14,-106,-2,-106);ctx.quadraticCurveTo(13,-108,10,-90);ctx.quadraticCurveTo(4,-95,0,-96);ctx.quadraticCurveTo(-6,-96,-10,-91);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(10,-87);ctx.quadraticCurveTo(13,-73,17,-66);ctx.quadraticCurveTo(10,-65,8,-72);ctx.closePath();ctx.fill();}
+    ctx.fillStyle=isS?"#437cb7":"#684328";ctx.beginPath();ctx.arc(-4.5,-88,1.5,0,Math.PI*2);ctx.arc(4.5,-88,1.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="900 9px system-ui";ctx.textAlign="center";ctx.fillText(isS?"S":"JANE",0,-116);ctx.restore();
   }
   function drawPurpleDragon(x,y,scale=1,flap=0,facing=1,withRiders=true){
     TankArt.dragon(ctx,x,y,scale,flap,facing,withRiders);
@@ -3070,7 +3083,7 @@
     if(scene===1){for(let i=0;i<9;i++){const x=((i*147-d*.72)%1100+1100)%1100-60;ctx.fillStyle="#3c6248";ctx.beginPath();ctx.ellipse(x,410,46,13,-.45,0,Math.PI*2);ctx.ellipse(x+22,390,44,12,.5,0,Math.PI*2);ctx.fill();}}
     if(scene===2){for(let i=0;i<3;i++){const x=((650+i*310-d*.32)%1400+1400)%1400-180,bob=Math.sin(now*.001+i)*3;ctx.fillStyle="#252b2e";ctx.beginPath();ctx.ellipse(x,330+bob,43,18,0,0,Math.PI*2);ctx.ellipse(x+34,315+bob,17,18,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#252b2e";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x-25,339+bob);ctx.lineTo(x-31,385);ctx.moveTo(x+18,342+bob);ctx.lineTo(x+22,384);ctx.stroke();ctx.fillStyle="#d8c877";ctx.beginPath();ctx.arc(x+41,309+bob,2,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle="#443844";ctx.fillRect(0,442,W,98);ctx.fillStyle="#82906e";ctx.fillRect(0,442,W,7);for(let i=0;i<22;i++){const x=((i*63-d)%1000+1000)%1000;ctx.fillStyle=i%2?"#b5a36c":"#6b7e4d";ctx.beginPath();ctx.ellipse(x,448+(i%3)*8,4,2,0,0,Math.PI*2);ctx.fill();}
-    drawJaneWalker(280,443,.85,walkPhase,player.facing);
+    drawJaneWalker(280,443,.85,walkPhase,false);
     if(d>=320){
       // A neutral glimmer marks S's meeting point until the design is chosen.
       const sx=280+spiritX,sy=398+Math.sin(now*.003)*8;
@@ -3094,7 +3107,7 @@
     // Deck platform sits at Jane's feet so her full silhouette stays visible.
     ctx.fillStyle="#b9864d";ctx.fillRect(-66,7,132,5);ctx.fillStyle="#e0b775";ctx.fillRect(-66,7,132,2);
     ctx.save();ctx.globalAlpha=boatPickupStartedAt?Math.max(0,Math.min(1,1-(now-boatPickupStartedAt-1650)/250)):1;
-    drawJaneWalker(-22,8,.85,0,1);
+    drawJaneWalker(-22,8,.85,0,false);
     // Tiny Trash Tank and the evidence pile remain aboard.
     ctx.save();ctx.translate(26,-20+Math.sin(now*.018)*2);ctx.fillStyle="#73777a";ctx.beginPath();ctx.ellipse(0,8,18,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#25282a";ctx.beginPath();ctx.ellipse(12,2,11,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d4d0c5";ctx.beginPath();ctx.arc(10,0,2.5,0,Math.PI*2);ctx.arc(16,0,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.fillStyle="#efce55";for(const [x,y,r] of [[48,-1,12],[64,5,10],[55,13,13],[73,15,9]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9c7623";ctx.beginPath();ctx.arc(x+3,y-2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#efce55";}
