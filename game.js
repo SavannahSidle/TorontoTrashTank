@@ -3014,18 +3014,32 @@
   function drawJaneWalker(x,y,scale=1,phase=0,isS=false){
     ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
     const step=Math.sin(phase)*5,skin="#c68f6d",hair=isS?"#9b704c":"#3b241c";
+    // Hair falls behind the shoulders, with both ends curling outward.
+    ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-9,-86);
+    ctx.quadraticCurveTo(-11,-99,0,-99);ctx.quadraticCurveTo(11,-99,9,-86);
+    ctx.quadraticCurveTo(9,-73,13,-68);ctx.quadraticCurveTo(16,-66,19,-71);
+    ctx.quadraticCurveTo(18,-61,10,-63);ctx.lineTo(-10,-63);
+    ctx.quadraticCurveTo(-18,-61,-19,-71);ctx.quadraticCurveTo(-16,-66,-13,-68);
+    ctx.quadraticCurveTo(-9,-73,-9,-86);ctx.closePath();ctx.fill();
     ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-11,-66);ctx.quadraticCurveTo(0,-70,11,-66);ctx.lineTo(12,-37);ctx.quadraticCurveTo(6,-32,-1,-33);ctx.lineTo(-10,-34);ctx.closePath();ctx.fill();
     ctx.strokeStyle="#09090b";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,-60);ctx.lineTo(-14,-47+step*.35);ctx.lineTo(-11,-37);ctx.moveTo(8,-60);ctx.lineTo(14,-48-step*.35);ctx.lineTo(12,-37);ctx.stroke();
     ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-11,-36,3,0,Math.PI*2);ctx.arc(12,-36,3,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#09090b";ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(-1,-34);ctx.lineTo(-3+step,-8);ctx.lineTo(-12+step,-8);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(2,-34);ctx.lineTo(9,-34);ctx.lineTo(14-step,-8);ctx.lineTo(5-step,-8);ctx.closePath();ctx.fill();
     ctx.fillStyle="#050506";roundedRect(-15+step,-8,14,6,3);ctx.fill();roundedRect(5-step,-8,15,6,3);ctx.fill();
-    ctx.fillStyle=skin;ctx.fillRect(-4,-77,8,12);ctx.beginPath();ctx.ellipse(0,-88,10.5,12,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=hair;
-    if(isS){ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-13,-106,1,-108);ctx.quadraticCurveTo(14,-107,11,-91);ctx.lineTo(12,-53);ctx.quadraticCurveTo(6,-49,4,-56);ctx.lineTo(4,-87);ctx.quadraticCurveTo(-4,-94,-12,-88);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(5,-104);ctx.quadraticCurveTo(-3,-113,-10,-102);ctx.quadraticCurveTo(-3,-104,3,-97);ctx.closePath();ctx.fill();}
-    else {ctx.beginPath();ctx.moveTo(-10,-91);ctx.quadraticCurveTo(-14,-106,-2,-106);ctx.quadraticCurveTo(13,-108,10,-90);ctx.quadraticCurveTo(4,-95,0,-96);ctx.quadraticCurveTo(-6,-96,-10,-91);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(10,-87);ctx.quadraticCurveTo(13,-73,17,-66);ctx.quadraticCurveTo(10,-65,8,-72);ctx.closePath();ctx.fill();}
-    ctx.fillStyle=isS?"#437cb7":"#684328";ctx.beginPath();ctx.arc(-4.5,-88,1.5,0,Math.PI*2);ctx.arc(4.5,-88,1.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#fff";ctx.font="900 9px system-ui";ctx.textAlign="center";ctx.fillText(isS?"S":"JANE",0,-116);ctx.restore();
+    // A smaller face with an open forehead and a centre part, without bangs.
+    ctx.fillStyle=skin;ctx.fillRect(-3,-79,6,12);ctx.beginPath();
+    ctx.ellipse(0,-85,7.8,11,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(0,-98);
+    ctx.quadraticCurveTo(-11,-99,-9,-83);ctx.quadraticCurveTo(-8,-72,-13,-67);
+    ctx.quadraticCurveTo(-8,-68,-7,-77);ctx.lineTo(-7,-87);
+    ctx.quadraticCurveTo(-3,-90,0,-96);ctx.quadraticCurveTo(3,-90,7,-87);
+    ctx.lineTo(7,-77);ctx.quadraticCurveTo(8,-68,13,-67);
+    ctx.quadraticCurveTo(8,-72,9,-83);ctx.quadraticCurveTo(11,-99,0,-98);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#684328";ctx.beginPath();ctx.arc(-3.1,-85,1.15,0,Math.PI*2);ctx.arc(3.1,-85,1.15,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#865a46";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-2,-80);ctx.quadraticCurveTo(0,-78.5,2,-80);ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="900 9px system-ui";ctx.textAlign="center";ctx.fillText(isS?"S":"JANE",0,-107);ctx.restore();
   }
   function drawPurpleDragon(x,y,scale=1,flap=0,facing=1,withRiders=true){
     TankArt.dragon(ctx,x,y,scale,flap,facing,withRiders);
